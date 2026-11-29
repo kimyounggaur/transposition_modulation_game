@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>키 맞춤 노래방</title>
+<style>
+:root { --bg:#11131a; --panel:#181b25; --ink:#f3f4f8; --ink2:#b7bdcf; --hair:#2c3144; --unlit:#141722; --lit:#53639c; --tonic:#7df0cf; --tonrow:#267a70; --bar:#ffd866; --barink:#1a1a1a; --out:#ff9a8f; --ghost:#d5daea; --btn:#232838; --btnline:#6470a3; --sel:#3b4670; --paper:#f1ede2; --sink:#1b1b1f; --smark:#b3261e; --scur:#bfe6dc; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; -webkit-text-size-adjust: 100%; }
+body { overflow: hidden; touch-action: manipulation; }
+#app { -webkit-user-select: none; user-select: none; height: 100vh; height: 100dvh; max-width: 560px; margin: 0 auto; display: grid; grid-template-rows: 44px var(--card, 56px) minmax(0, 1fr) 44px 126px; }
+@media (max-height: 599px) { #app { --card: 50px; } }
+#hud { display: flex; align-items: center; gap: 6px; padding: 0 0 0 10px; background: var(--panel); }
+.hud-t { font-size: 13px; color: var(--ink2); white-space: nowrap; }
+#hud-prog { color: var(--ink); font-weight: 700; }
+#hud-rec { flex: 1; min-width: 0; overflow: hidden; }
+#card { background: var(--panel); padding: 4px 10px 0; overflow: hidden; border-top: 1px solid var(--hair); }
+#ask { margin: 0; font-size: 14px; line-height: 20px; }
+#tag { display: inline-block; font-size: 12px; line-height: 18px; padding: 0 6px; margin-right: 6px; border: 1px solid var(--btnline); border-radius: 4px; color: var(--ink2); vertical-align: 1px; }
+#stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+#stage { display: block; touch-action: none; }
+#read { display: flex; align-items: center; gap: 8px; padding: 0 10px; background: var(--panel); }
+#msg { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 19px; max-height: 38px; overflow: hidden; }
+#ctl { padding: 6px 10px 10px; background: var(--panel); }
+#ops { display: flex; gap: 8px; height: 48px; }
+button { font: inherit; font-size: 15px; color: var(--ink); background: var(--btn); border: 1px solid var(--btnline); border-radius: 10px; padding: 0 6px; min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid var(--tonic); outline-offset: 2px; }
+button:active { transform: translateY(1px); }
+#ops button { flex: 1; min-width: 0; height: 48px; }
+#ops button[hidden] { display: none; }
+#ops button.is-on, #sets button.is-on { background: var(--sel); border: 2px solid var(--bar); font-weight: 700; }
+#main { display: block; width: 100%; height: 52px; margin-top: 8px; background: var(--bar); color: var(--barink); border-color: var(--bar); font-weight: 700; font-size: 16px; }
+#listen { flex: none; width: 60px; height: 44px; font-size: 14px; }
+#snd, #hud-test { flex: none; height: 44px; border-radius: 0; border-width: 0 0 0 1px; font-size: 13px; padding: 0 8px; white-space: nowrap; }
+.p-unlit { fill: var(--unlit); }
+.p-hair { stroke: var(--hair); stroke-width: 1; }
+.p-lit { fill: var(--lit); }
+.p-lit.is-tonic { fill: var(--tonrow); }
+.p-ton { fill: var(--tonic); }
+.p-name { font-size: 12px; fill: var(--ink2); }
+.p-num { font-size: 12px; fill: var(--ink); }
+.p-num.is-tonic { fill: var(--tonic); font-weight: 700; }
+.p-head { font-size: 13px; font-weight: 700; fill: var(--ink); }
+.p-side { font-size: 12px; fill: var(--ink); }
+.p-bar rect { fill: var(--bar); }
+.p-bar text { font-size: 12px; font-weight: 700; fill: var(--barink); }
+.p-bar.is-mark rect { fill: var(--unlit); stroke: var(--out); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.p-bar.is-mark text { fill: var(--out); }
+.p-bar.is-ring rect { stroke: var(--ink); stroke-width: 2; }
+.p-ghost { fill: none; stroke: var(--ghost); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.p-band { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.p-peg { fill: var(--ink2); }
+.p-div { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.p-cur { fill: none; stroke: var(--tonic); stroke-width: 2; }
+.p-curtip { fill: var(--tonic); }
+.s-paper { fill: var(--paper); }
+.s-line { stroke: var(--sink); stroke-width: 1; }
+.s-led { stroke: var(--sink); stroke-width: 1.2; }
+.s-clef path { fill: none; stroke: var(--sink); stroke-width: 0.15; stroke-linecap: round; stroke-linejoin: round; }
+.s-clef circle { fill: var(--sink); }
+.s-ink path { fill: var(--sink); }
+.s-ink .s-thin { fill: none; stroke: var(--sink); stroke-width: 0.1; }
+.s-ink .s-bowl { fill: none; stroke: var(--sink); stroke-width: 0.15; stroke-linecap: round; }
+.s-ink.is-mark path { fill: var(--smark); }
+.s-ink.is-mark .s-thin, .s-ink.is-mark .s-bowl { fill: none; stroke: var(--smark); }
+.s-note line { stroke: var(--sink); stroke-width: 0.12; }
+.s-note ellipse { fill: var(--sink); }
+.s-note.is-half ellipse { fill: var(--paper); stroke: var(--sink); stroke-width: 0.17; }
+.s-note.is-mark line { stroke: var(--smark); }
+.s-note.is-mark ellipse { fill: var(--smark); }
+.s-note.is-mark.is-half ellipse { fill: var(--paper); stroke: var(--smark); }
+.s-ring { fill: none; stroke: var(--smark); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.s-box { fill: none; stroke: var(--sink); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.s-boxt { font-size: 12px; fill: var(--sink); }
+.s-cur { fill: var(--scur); stroke: var(--tonrow); stroke-width: 2; }
+.slide { transition: transform 0.14s ease-out; }
+@media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+#panel { position: absolute; inset: 0; overflow: auto; background: var(--bg); padding: 6px 10px 10px; }
+#panel[hidden] { display: none; }
+.panel-t { margin: 6px 0; font-size: 13px; font-weight: 700; color: var(--ink2); }
+#sets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#tests { font-size: 13px; line-height: 20px; margin: 0; white-space: pre-wrap; }
+#low { display: none; position: fixed; inset: 0; z-index: 5; background: var(--bg); align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 15px; line-height: 22px; }
+@media (max-height: 519px) { #low { display: flex; } }
+[hidden] { display: none !important; }
+#storage-notice { position: fixed; z-index: 6; bottom: 0; left: 0; right: 0; padding: 6px; margin: 0; background: var(--bar); color: var(--barink); font-size: 12px; text-align: center; pointer-events: none; }
+.free-fields { display: grid; gap: 14px; margin: 18px 0; }
+.free-fields label { display: grid; gap: 6px; font-size: 14px; }
+select { width: 100%; min-height: 44px; padding: 8px; color: var(--ink); background: var(--btn); border: 1px solid var(--btnline); border-radius: 8px; font: inherit; }
+.free-fields .toggle { display: flex; align-items: center; min-height: 44px; }
+input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--tonic); }
+@media (max-width: 350px) {
+  #hud { gap: 4px; padding-left: 6px; }
+  #hud-rec { font-size: 12px; letter-spacing: -1px; }
+  #snd, #hud-test { padding: 0 6px; font-size: 12px; }
+  #ops { gap: 5px; }
+  #ops button { font-size: 14px; }
+}
+body:has(.free-fields) #ops button { font-size: 13px; }
+
+.s-clef path { fill: var(--sink); stroke: none; }
+
+#stage:focus-visible { outline: 2px solid var(--tonic); outline-offset: -2px; }
+@media (max-width: 350px) {
+  body[data-screen="scene"] #msg { font-size: 12px; word-break: normal; }
+  body[data-screen="scene"] #listen { width: 44px; padding: 0 3px; }
+}
+
+/* 노래방 밖의 종이 인쇄물, 방 문패, 리모컨 화면 */
+[hidden], #app[hidden], #screen-view[hidden] { display:none !important; }
+body {
+  background:radial-gradient(ellipse at 50% 20%,#343345 0%,#1f202c 46%,#15161d 90%);
+}
+#app, #screen-view { background:var(--bg); }
+#screen-view {
+  width:min(100%,560px); height:100vh; height:100dvh; margin:0 auto;
+  color:var(--ink); line-height:1.45; word-break:keep-all;
+}
+.km-page {
+  position:relative; isolation:isolate; display:flex; flex-direction:column; gap:16px;
+  height:100%; padding:clamp(13px,4vw,26px); min-height:0;
+  background:linear-gradient(160deg,#222331 0%,#1b1d29 40%,#151720 100%);
+}
+.km-page h1,.km-page h2,.km-page h3,.km-page p,.km-page ul,.km-page ol,.km-page dl { margin:0; }
+.km-page h1 { font-size:clamp(24px,5.6vw,33px); font-weight:800; line-height:1.17; letter-spacing:-.065em; }
+.km-page h2 { font-size:clamp(18px,4.6vw,24px); font-weight:750; line-height:1.3; letter-spacing:-.045em; }
+.km-page small { font-size:12px; }
+.km-icon { flex:none; width:20px; height:20px; }
+.km-button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 14px;
+  border:1px solid #707994; border-radius:12px; min-height:44px;
+  background:#303442; color:#f4f1ee; letter-spacing:-.028em; font-weight:600;
+}
+.km-button:disabled,.km-room:disabled { cursor:default; }
+.km-button:disabled:active,.km-room:disabled:active { transform:none; }
+.km-button:focus-visible,.km-room:focus-visible,.km-switch input:focus-visible { outline:2px solid var(--tonic); outline-offset:2px; }
+.km-bar,.km-marquee { display:flex; justify-content:space-between; align-items:center; min-height:46px; flex:none; gap:8px; }
+.km-bar { border-bottom:1px solid #48495a; padding-bottom:10px; }
+.km-counter { white-space:nowrap; font-variant-numeric:tabular-nums; color:#cec9d7; font-size:12px; font-weight:650; }
+.km-back,.km-sound,.km-quiet { background:transparent; border:1px solid #686c80; }
+.km-back,.km-sound { font-size:13px; }
+.km-back .km-icon,.km-sound .km-icon { width:17px; height:17px; }
+.km-primary { min-height:52px; background:var(--bar); color:var(--barink); border-color:#ffe399; font-size:16px; font-weight:800; }
+.km-secondary { background:#303345; }
+.km-actions,.km-title-actions { margin-top:auto; display:flex; gap:9px; }
+.km-actions .km-button,.km-title-actions .km-button { flex:1; }
+.km-title {
+  background:radial-gradient(ellipse at 74% 34%,#323044 0%,#20212f 47%,#171924 87%);
+  padding:clamp(16px,4.8vw,32px);
+}
+.km-title::before {
+  content:""; pointer-events:none; position:absolute; z-index:-1; inset:0; opacity:.1;
+  background:repeating-linear-gradient(90deg,transparent,transparent 35px,#b4aec8 36px,transparent 37px);
+  mask-image:linear-gradient(black,transparent 70%);
+}
+.km-brand { display:grid; place-items:center; color:#a8e5c8; width:41px; height:41px; border:1px solid #839c94; border-radius:13px; background:#283b37; transform:rotate(-5deg); }
+.km-brand .km-icon { width:23px; height:23px; }
+.km-marquee { border-bottom:1px solid #4a495a; padding-bottom:12px; }
+.km-title-body { flex:1; min-height:0; display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:clamp(10px,2vh,18px); }
+.km-art-window {
+  position:relative; flex:0 1 auto; overflow:hidden; width:100%; max-height:43dvh; min-height:50px;
+  background:#242536; border:1px solid #79778c; border-radius:24px 24px 11px 11px;
+  box-shadow:0 7px 0 #13151e,0 8px 0 #464655;
+}
+.km-stage-art { width:100%; height:100%; max-height:43dvh; display:block; }
+.km-title h1 { margin-top:clamp(2px,.9vh,9px); font-size:clamp(39px,9.5vw,64px); letter-spacing:-.09em; line-height:1.04; }
+.km-title h1 em { font-style:normal; color:#addaC0; }
+.km-title p { color:#dbd7e3; font-size:clamp(14px,3.4vw,17px); line-height:1.55; }
+.km-title-actions .km-primary .km-icon { order:2; }
+.km-title-actions { padding-top:10px; }
+.km-map { gap:12px; }
+.km-resume { flex:none; }
+.km-resume .km-button { width:100%; font-size:13px; justify-content:space-between; }
+.km-resume .km-icon { order:1; }
+.km-rooms {
+  flex:1; min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(4,minmax(52px,1fr)); gap:9px;
+}
+.km-room {
+  position:relative; min-width:0; min-height:52px; display:grid; grid-template-columns:auto minmax(0,1fr); align-content:center; align-items:center;
+  gap:5px 10px; border-radius:13px; padding:9px; text-align:left; overflow:hidden; border-color:#6d7388;
+  background:linear-gradient(150deg,#333545,#292b38); color:#f0eef2;
+}
+.km-room-open { background:linear-gradient(135deg,#36483f,#273332); border-color:#93bdab; }
+.km-room:disabled { color:#e6e3eb; opacity:1; }
+.km-room-art { position:relative; display:grid; place-items:center; width:clamp(30px,8vw,47px); }
+.km-door { display:block; width:100%; height:auto; }
+.km-room-lock .km-door { filter:saturate(.5); }
+.km-room-text { min-width:0; display:flex; flex-direction:column; gap:3px; align-items:flex-start; }
+.km-room-text small { color:var(--room-tone); font-size:12px; font-variant-numeric:tabular-nums; font-weight:700; line-height:1.05; }
+.km-room-text strong { font-size:clamp(14px,3.4vw,18px); font-weight:750; letter-spacing:-.055em; line-height:1.2; }
+.km-room-status { grid-column:1/-1; display:flex; align-items:center; gap:3px; color:#d6d4df; font-size:12px; line-height:15px; letter-spacing:-.055em; }
+.km-room-status .km-icon { width:12px; height:12px; }
+.km-room-art .km-stamp { position:absolute; width:25px; height:25px; right:-7px; bottom:-2px; transform:rotate(-9deg); }
+.km-map-nav { display:flex; gap:6px; }
+.km-map-nav .km-button { flex:1; min-width:0; font-size:14px; padding:0 5px; gap:5px; }
+.km-map-nav .km-icon { width:16px; }
+.km-guide-body { flex:1; display:flex; flex-direction:column; justify-content:center; gap:16px; }
+.km-guide-body p,.km-reset p { color:#d2d2df; font-size:16px; line-height:1.65; }
+.km-guide-figure { display:flex; justify-content:center; align-items:center; padding:16px 3px; border:1px solid #60667c; border-radius:18px; background:linear-gradient(145deg,#2d3044,#242637); }
+.km-guide-art { display:block; width:100%; max-height:33dvh; }
+.km-result-head { display:flex; gap:12px; align-items:center; }
+.km-guest { width:clamp(48px,12vw,66px); height:auto; flex:none; }
+.km-result-head p { color:#cecede; font-size:14px; margin-top:3px; }
+.km-result-head .km-stamp { width:40px; height:40px; margin-left:auto; }
+.km-marks { display:flex; justify-content:space-between; gap:2px; padding:9px 6px; background:#2c303e; border:1px solid #646779; border-radius:12px; }
+.km-mark { flex:1; text-align:center; }
+.km-mark small { display:block; font-size:12px; color:#d3d2dd; }
+.km-mark b { color:var(--bar); font-size:18px; }
+.km-result-info { display:grid; align-content:start; gap:9px; }
+.km-result-info p { color:#d5d5e2; font-size:14px; }
+.km-result-info b { display:inline-block; margin-right:5px; color:var(--ink); }
+.km-book { gap:0; padding-bottom:0; }
+.km-book-scroll { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:0 3px 24px; }
+.km-book-scroll h2 { margin:22px 0 12px; }
+.km-book-scroll h2 small { color:var(--tonic); font-variant-numeric:tabular-nums; margin-left:6px; }
+.km-book-scroll p,.km-terms,.km-tests,.km-causes { font-size:14px; }
+.km-keys { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; list-style:none; padding:0; }
+.km-key { position:relative; background:linear-gradient(145deg,#364c48,#272e38); border:1px solid #8fb8aa; border-radius:10px; display:flex; flex-direction:column; justify-content:center; gap:4px; padding:13px; min-height:73px; overflow:hidden; }
+.km-key h3 { font-size:16px; font-weight:800; letter-spacing:-.06em; }
+.km-key span,.km-key small { font-size:12px; }
+.km-key small { color:#d0d4dc; }
+.km-key h3 small { display:inline-block; }
+.km-key-locked { align-items:center; text-align:center; background:#292c39; color:#d1ccd9; border-color:#626778; }
+.km-key-locked .km-icon { width:16px; height:16px; }
+.km-card-frame { color:#acbba8; position:absolute; width:100%; height:100%; inset:0; pointer-events:none; opacity:.28; }
+.km-discoveries { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.km-discovery { justify-content:flex-start; font-size:13px; padding:3px 8px; }
+.km-discovery:disabled { background:#292b39; color:#cdcbd5; }
+.km-discovery .km-icon { width:16px; }
+.km-terms { display:grid; grid-template-columns:1fr 1fr; }
+.km-terms dt,.km-terms dd { margin:0; padding:8px 5px; border-top:1px solid #4b4e5e; }
+.km-terms dd { color:#addaC0; }
+.km-causes,.km-tests { padding-left:24px; line-height:1.8; }
+.km-causes b { color:#efdaac; margin-left:8px; }
+.km-switches { display:grid; gap:7px; }
+.km-switch { cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:66px; padding:10px 12px;
+  background:#2d3040; border:1px solid #666b7d; border-radius:12px; }
+.km-switch strong,.km-switch small { display:block; }
+.km-switch small { color:#cfced9; margin-top:2px; }
+.km-switch input { appearance:none; flex:none; width:44px; height:26px; border:1px solid #a5aabd; border-radius:18px; background:#45485a; position:relative; margin:0; cursor:pointer; }
+.km-switch input::before { content:""; position:absolute; width:16px; height:16px; border-radius:50%; background:#ecebf2; left:4px; top:4px; }
+.km-switch input:checked { background:#a3e0bf; border-color:#b1f0cc; }
+.km-switch input:checked::before { left:22px; background:#24372f; }
+.km-settings-links { margin-top:auto; display:grid; gap:8px; }
+.km-quiet { color:#f8bdab; }
+.km-reset { display:grid; align-content:center; gap:20px; flex:1; }
+.km-danger { background:#ffd0c5; border-color:#ffe0d9; color:#321b1b; }
+.km-reset .km-actions { margin:0; }
+#hud,#card,#read,#ctl { background:#222431; }
+#hud { border-bottom:1px solid #414559; }
+#main { box-shadow:inset 0 -2px 0 #d4ab47; }
+#ops button { background:linear-gradient(#34394c,#2d3142); }
+#ops button.is-on { background:var(--sel); }
+#read { border-top:1px solid #414559; }
+#hud-rec { font-size:12px; letter-spacing:-.055em; }
+@media (min-width:600px) { #app,#screen-view { box-shadow:0 0 55px #11131b99; } }
+@media (max-width:365px) {
+  .km-room { gap:3px 5px; padding:7px; }
+  .km-rooms,.km-keys { gap:6px; }
+  .km-page { gap:10px; }
+  .km-room-art { width:27px; }
+  .km-result-info p { font-size:13px; }
+  .km-key { padding:9px; }
+  #hud { gap:3px; padding-left:5px; }
+  #snd,#hud-test { padding:0 5px; font-size:12px; }
+}
+@media (max-height:620px) {
+  .km-page { gap:10px; padding-top:10px; padding-bottom:10px; }
+  .km-title-body { gap:10px; }
+  .km-art-window,.km-stage-art { max-height:36dvh; }
+  .km-title-actions { padding-top:0; }
+  .km-bar { min-height:44px; padding-bottom:5px; }
+  .km-map { gap:7px; }
+  .km-book { padding-bottom:0; }
+  .km-room { padding-top:3px; padding-bottom:3px; }
+  .km-rooms { row-gap:6px; }
+  .km-result-info { gap:6px; }
+}
+.free-setup {
+  display:flex; flex-direction:column; gap:14px; height:100%; min-height:0;
+  padding:clamp(14px,4vw,26px); background:linear-gradient(160deg,#252635,#171924 80%);
+}
+.free-setup .screen-header { display:flex; flex-direction:row-reverse; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid #525569; padding-bottom:7px; }
+.free-setup h1 { font-size:clamp(24px,5.6vw,33px); letter-spacing:-.06em; margin:0; }
+.free-setup .screen-header button { min-height:44px; padding:0 14px; font-size:13px; }
+.free-setup p { margin:0; color:#dcdae3; font-size:14px; }
+.free-fields { display:grid; gap:9px; }
+.free-fields label { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:50px; padding:5px 10px; background:#2c3040; border:1px solid #697185; border-radius:11px; font-size:14px; }
+.free-fields select { font:inherit; max-width:70%; min-height:44px; color:var(--ink); padding:0 6px; border:1px solid #747d92; border-radius:7px; background:#353a4a; }
+.free-fields label.toggle { justify-content:flex-start; cursor:pointer; }
+.free-fields input { width:20px; height:20px; accent-color:#a2e1c0; }
+.free-setup .primary { margin-top:auto; min-height:52px; color:var(--barink); border:1px solid #ffe399; background:var(--bar); font-weight:750; }
+.free-setup .primary:disabled { cursor:default; background:#67616a; color:#eff0f2; border-color:#8a8392; }
+.free-fields :is(input,select):focus-visible { outline:2px solid var(--tonic); outline-offset:2px; }
+.km-sr { position:absolute; height:1px; width:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
+</style>
+</head>
+<body>
+<section id="screen-view" aria-label="키 맞춤 노래방"></section>
+<div id="app" hidden>
+<header id="hud">
+<span id="hud-prog" class="hud-t"></span>
+<span id="hud-rec" class="hud-t"></span>
+<button id="hud-test" type="button" aria-label="방 지도로 나가기"></button>
+<button id="snd" type="button">소리 켜기</button>
+</header>
+<section id="card"><p id="ask"><span id="tag"></span><span id="ask-t"></span></p></section>
+<main id="stage-wrap">
+<svg id="stage" tabindex="0" role="img" aria-labelledby="stage-desc">
+<title id="stage-desc">세로는 음높이, 가로는 시간인 격자. 밝은 줄이 조의 일곱 음이고 막대가 가락이다. 오선 방식에서는 그 위에 같은 가락의 악보가 놓인다.</title>
+<defs><clipPath id="clip"><rect id="clip-r"></rect></clipPath></defs>
+<g id="l-staff"></g>
+<g id="l-bg"></g>
+<g clip-path="url(#clip)"><g id="l-fr0" class="slide"></g><g id="l-fr1" class="slide"></g></g>
+<g id="l-gut"></g>
+<g id="l-deco"></g>
+<g clip-path="url(#clip)"><g id="l-ghost"></g><g id="l-bars" class="slide"></g></g>
+<g id="l-over"></g>
+</svg>
+<div id="panel" hidden>
+<p class="panel-t">곡 고르기</p>
+<div id="sets"></div>
+<p class="panel-t">자가검사</p>
+<pre id="tests"></pre>
+</div>
+</main>
+<section id="read"><p id="msg" aria-live="polite"></p><button id="listen" type="button">듣기</button></section>
+<footer id="ctl">
+<div id="ops">
+<button id="op-a" type="button"></button><button id="op-b" type="button"></button>
+<button id="opt-0" type="button"></button><button id="opt-1" type="button"></button><button id="opt-2" type="button"></button>
+</div>
+<button id="main" type="button">확정</button>
+</footer>
+</div>
+<p id="storage-notice" role="status" hidden>이 기기에서는 기록이 남지 않아요.</p>
+<div id="low" role="status">화면이 낮아요. 폰을 세로로 세워 주세요.</div>
+<script>
+"use strict";
+// ═══ 1. THEORY ═══ 순수 함수. 적는 이론 수치는 MAJOR_STEPS 하나뿐이다.
+const MAJOR_STEPS = [2, 2, 1, 2, 2, 2, 1];
+const NAT = MAJOR_STEPS.slice(0, 6).reduce((a, s) => a.concat(a[a.length - 1] + s), [0]);   // 글자의 자연음 반음값
+const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];                                           // 이름. 이론 표가 아니다
+const ACC_TEXT = { "-2": "♭♭", "-1": "♭", "0": "", "1": "♯", "2": "♯♯" };
+const mod = (n, m) => ((n % m) + m) % m;
+const wrap = (d) => mod(d + 6, 12) - 6;                              // 반음 차를 −6..+5로
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+// ── 음: { L 글자 0..6, a 변화량, o 옥타브 }. 딴이름으로 바꾸지 않는다 ──
+const N = (L, a, o) => ({ L, a, o });
+const midiOf = (n) => 12 * (n.o + 1) + NAT[n.L] + n.a;
+const dstep = (n) => 7 * n.o + n.L;                                  // 글자 자리
+const natAt = (d) => N(mod(d, 7), 0, Math.floor(d / 7));             // 글자 자리의 자연음
+const noteName = (n) => LETTERS[n.L] + ACC_TEXT[n.a];
+
+// ── 조: k = 조표의 수(♯ +, ♭ −). 한 걸음(5도)에 글자는 넷, 반음은 일곱 옮겨 간다 ──
+const tonicL = (k) => mod(4 * k, 7);
+const tonicPc = (k) => mod(7 * k, 12);
+const keyAlt = (k, L) => wrap(tonicPc(k) + NAT[mod(L - tonicL(k), 7)] - NAT[L]);   // 조 k에서 글자 L의 변화량
+const scaleOf = (k) => NAT.map((st, i) => { const L = mod(tonicL(k) + i, 7); return { L, a: keyAlt(k, L), pc: mod(tonicPc(k) + st, 12) }; });
+const keyName = (k) => noteName(scaleOf(k)[0]) + "장조";
+const kOfPc = (pc) => mod(7 * pc + 5, 12) - 5;                       // 으뜸음의 건반에서 조를 고른다. 표가 적은 쪽(−5..+6)
+const stepsOf = (s) => kOfPc(mod(s, 12));                            // s칸은 5도권에서 몇 걸음인가(−5..+6)
+// 조표. 붙는 차례대로. 마지막 ♯은 이끎음(일곱째 음), 마지막 ♭은 넷째 음이다
+const sigOf = (k) => Array.from({ length: Math.abs(k) }, (_, i) => (k > 0 ? { L: mod(tonicL(i + 1) + 6, 7), a: 1 } : { L: mod(tonicL(-(i + 1)) + 3, 7), a: -1 }));
+
+// ── 틀: 건반 번호 m이 조 k의 몇째 음인가 ──
+const degOfPc = (k, m) => NAT.indexOf(mod(m - tonicPc(k), 12));      // 0..6. 틀 밖이면 −1
+const inFrame = (k, m) => degOfPc(k, m) >= 0;
+const rowName = (k, m) => { const i = degOfPc(k, m); return i < 0 ? "" : noteName(scaleOf(k)[i]); };
+const diffRows = (k1, k2) => { const A = scaleOf(k1), B = scaleOf(k2); return { gone: A.filter((x) => !B.some((y) => y.pc === x.pc)), came: B.filter((y) => !A.some((x) => x.pc === y.pc)) }; };
+const fitFrames = (midis, ks) => ks.filter((k) => midis.every((m) => inFrame(k, m)));
+
+// ── 역할: 번호(1~7)와 틀에서 벗어난 정도 ──
+const roleOf = (k, n) => ({ num: mod(n.L - tonicL(k), 7) + 1, alt: n.a - keyAlt(k, n.L) });
+const roleText = (r) => (r.alt > 0 ? "♯".repeat(r.alt) : "♭".repeat(-r.alt)) + r.num;
+const signOf = (k, n) => (n.a === keyAlt(k, n.L) ? null : n.a);      // 악보에 적는 표. null은 표 없음, 0은 제자리표
+
+// ── 가락 씨앗: "1 1 5 5 6 6 5-". 숫자는 번호, 앞의 # b는 올림·내림, 뒤의 ' , 는 옥타브, - 하나에 한 자리 더 길게 ──
+function parseMel(text) {
+  return text.trim().split(/\s+/).map((tok) => {
+    const m = /^([#b]?)([1-7])([',]*)(-*)$/.exec(tok);
+    if (!m) throw new Error("가락 씨앗을 읽을 수 없다: " + tok);
+    const oct = [...m[3]].reduce((o, c) => o + (c === "'" ? 1 : -1), 0);
+    return { num: +m[2], alt: m[1] === "#" ? 1 : m[1] === "b" ? -1 : 0, oct, len: 1 + m[4].length };
+  });
+}
+// 으뜸음: 조 k의 으뜸음 가운데 건반 번호가 base인 것
+const tonicAt = (k, base) => { const L = tonicL(k), a = keyAlt(k, L); return N(L, a, (base - NAT[L] - a) / 12 - 1); };
+// 번호로 적은 음을 조 k에서 철자한다
+const noteAt = (k, base, num, alt, oct) => { const n = natAt(dstep(tonicAt(k, base)) + (num - 1) + 7 * oct); n.a = keyAlt(k, n.L) + alt; return n; };
+const spell = (k, base, toks) => toks.map((t) => noteAt(k, base, t.num, t.alt, t.oct));
+
+// ── 조옮김: 글자 d개, 반음 s칸. 모든 음에 같은 값을 쓴다 ──
+const shiftNote = (n, d, s) => { const x = natAt(dstep(n) + d); x.a = midiOf(n) + s - midiOf(x); return x; };
+const refSemis = (d) => 12 * Math.floor(d / 7) + NAT[mod(d, 7)];     // 글자 d개의 기준 반음 수
+function moveOf(k1, s) {                                             // 조 k1을 s칸 옮기면 어느 조가 되고 글자는 몇 개 옮겨 가는가
+  const k2 = kOfPc(mod(tonicPc(k1) + s, 12));
+  const d0 = mod(tonicL(k2) - tonicL(k1), 7);
+  return { k2, d: d0 + 7 * Math.round((s - refSemis(d0)) / 12), s };
+}
+const moveNotes = (notes, k1, s) => { const mv = moveOf(k1, s); return { k2: mv.k2, d: mv.d, notes: notes.map((n) => shiftNote(n, mv.d, s)) }; };
+// 틀 안에서 t줄 옮긴다(조표는 그대로). 조옮김이 아니다. 음마다 옮겨 가는 칸 수가 다르다
+const stepIn = (k, n, t) => { const x = natAt(dstep(n) + t); x.a = keyAlt(k, x.L) + (n.a - keyAlt(k, n.L)); return x; };
+
+// ── 오선(높은음자리표). 자리는 줄과 칸을 번갈아 센 수다. 0이 첫째 줄, 8이 다섯째 줄 ──
+const STAFF_BASE = N(2, 0, 4);                                       // 첫째 줄의 음(E4). 음자리표가 정한다
+const staffPos = (n) => dstep(n) - dstep(STAFF_BASE);
+const ledgersOf = (pos) => { const out = []; for (let p = -2; p >= pos; p -= 2) out.push(p); for (let p = 10; p <= pos; p += 2) out.push(p); return out; };   // 덧줄의 자리
+// 조표의 자리: ♯은 A4부터, ♭은 F4부터 위로 일곱 자리 안에 글자마다 하나. 외우는 표가 아니라 이 규칙으로 놓는다
+const SIG_FROM = { "1": N(5, 0, 4), "-1": N(3, 0, 4) };
+const sigPos = (k) => sigOf(k).map((x) => ({ L: x.L, a: x.a, pos: staffPos(SIG_FROM[x.a]) + mod(x.L - SIG_FROM[x.a].L, 7) }));
+// 악보의 음표 { L 글자, o 옥타브, sign 붙인 표 }. sign이 null이면 조표를 따른다
+const writeNote = (k, n) => ({ L: n.L, o: n.o, sign: signOf(k, n) });
+const readNote = (k, x) => 12 * (x.o + 1) + NAT[x.L] + (x.sign === null ? keyAlt(k, x.L) : x.sign);
+
+// ═══ 2. FLOW ═══ 문제 모델과 흐름. DOM과 오디오를 만지지 않는다.
+// 씨앗에는 재료만 있다. 답, 보기, 까닭, 문구, 창, 악보, 소리의 차례는 여기서 만든다.
+const ROWS = 16;        // 창의 줄 수. 한 줄이 반음이다
+const ROWS_S = 10;      // 오선 창을 함께 두는 방식의 줄 수
+const MAXCOLS = 8;      // 320px 폭에서 가락이 차지할 수 있는 자리 수
+const UNIT = 0.34;      // 한 자리의 길이(초)
+const GAP = 0.4;        // 두 가락을 이어 들을 때의 사이(초)
+const FR = 4;           // 틀을 옮길 수 있는 폭(걸음 또는 칸)
+const KMAX = 5;         // 문제로 내는 조의 조표 수
+const STAFF_LO = -2, STAFF_HI = 10;   // 오선 창에 그리는 자리(C4~A5). 덧줄은 위아래 하나씩
+const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
+const onInst = (M, m) => inFrame(M.inst.k, m) && m >= M.inst.lo && m <= M.inst.hi;
+const backBars = (M) => M.bars.filter((b) => b.seg === 1);
+const frontBars = (M) => M.bars.filter((b) => b.seg === 0);
+const inStaff = (n) => staffPos(n) >= STAFF_LO && staffPos(n) <= STAFF_HI;
+// 악보(조표를 뗀 음표)와 바라는 소리. 조표 k로 읽었을 때 바라는 줄에서 나지 않는 음의 차례를 돌려준다
+const scoreOf = (M) => (M.ask === "fix" ? M.cand.step : moveNotes(M.bars.map((b) => b.n), M.k, M.by).notes).map((n) => ({ L: n.L, o: n.o, sign: null }));
+const misread = (M, k) => scoreOf(M).map((x, i) => (readNote(k, x) === M.bars[i].m + M.by ? -1 : i)).filter((i) => i >= 0);
+const sigKey = (M, c) => ({ ok: M.k2, still: M.k, flip: -M.k2, next: M.k2 + 1, prev: M.k2 - 1 }[c]);
+const sigText = (k) => (k === 0 ? "표 없음" : (k > 0 ? "♯ " : "♭ ") + Math.abs(k) + "개");
+const ACC = { sharp: 1, natural: 0, flat: -1 };
+const ACC_WORD = { "1": "올림표", "0": "제자리표", "-1": "내림표" };
+const ACC_MARK = { "1": "♯", "0": "♮", "-1": "♭" };
+
+function buildModel(seed) {
+  const toks = parseMel(seed.mel), ns = spell(seed.key, seed.base, toks);
+  let col = 0;
+  const mk = (ts, notes, seg) => ts.map((t, i) => { const b = { col, len: t.len, seg, n: notes[i], m: midiOf(notes[i]), num: t.num, alt: t.alt }; col += t.len; return b; });
+  const M = { id: seed.id, ask: seed.ask, k: seed.key, k2: null, by: seed.by || 0, s0: 0, rows: ROWS, staff: false, tip: seed.tip || "", split: null, band: null, inst: null, cand: null, frameless: false, steps: [], proofAt: 0, valid: [], pickAt: -1, picks: [], lines: 0, accAt: -1, accWas: null, accSign: null };
+  M.bars = mk(toks, ns, 0);
+  const ms0 = M.bars.map((b) => b.m);
+  let need = ms0.slice();
+  const good = (goal, s) => {
+    const ms = ms0.map((m) => m + s);
+    if (goal === "by") return s === M.by;
+    if (goal === "band") return ms.every((m) => m >= M.band[0] && m <= M.band[1]);
+    return ms.every((m) => onInst(M, m));
+  };
+  const nearest = (goal) => range(0, 24).map((i) => (i % 2 ? -(i + 1) / 2 : i / 2)).find((s) => good(goal, s));   // 0, −1, 1, −2, 2 …
+  const keyStep = seed.opts ? [{ kind: "choose", what: "key", opts: seed.opts }] : [];
+  const moved = () => { M.s0 = M.by; need = need.concat(ms0.map((m) => m + M.by)); };                             // 옮겨 놓은 채로 시작한다
+  let goal = null;
+  if (seed.ask === "move") {
+    goal = "by";
+    M.steps = [{ kind: "shift", goal }].concat(keyStep);
+  } else if (seed.ask === "fit") {
+    goal = "band";
+    M.band = seed.band.slice();
+    need = need.concat(M.band);
+    M.steps = [{ kind: "shift", goal }].concat(keyStep);
+  } else if (seed.ask === "inst") {
+    goal = "inst";
+    M.inst = { k: seed.inst.key, lo: seed.inst.lo, hi: seed.inst.hi === undefined ? 127 : seed.inst.hi, name: seed.inst.name || "칼림바" };
+    M.steps = [{ kind: "shift", goal }].concat(keyStep);
+  } else if (seed.ask === "same") {
+    M.frameless = true;
+    M.cand = { rigid: moveNotes(ns, seed.key, seed.by).notes, step: ns.map((n) => stepIn(seed.key, n, seed.steps || 1)) };
+    need = need.concat(M.cand.rigid.map(midiOf), M.cand.step.map(midiOf));
+    M.steps = [{ kind: "choose", what: "same", opts: seed.opts }];
+  } else if (seed.ask === "sig" || seed.ask === "acc") {
+    const ch = { kind: "choose", what: seed.ask, opts: seed.opts || ["sharp", "natural", "flat"] };
+    M.staff = true;
+    M.rows = ROWS_S;
+    M.k2 = moveOf(seed.key, seed.by).k2;
+    if (seed.moved) { moved(); M.steps = [ch]; } else { goal = "by"; M.steps = [{ kind: "shift", goal }, ch]; }
+    if (seed.ask === "acc") {
+      M.accAt = M.bars.findIndex((b) => b.alt !== 0);
+      if (M.accAt >= 0) { M.accWas = signOf(seed.key, ns[M.accAt]); M.accSign = signOf(M.k2, moveNotes(ns, seed.key, seed.by).notes[M.accAt]); }
+    }
+  } else if (seed.ask === "fix") {
+    M.staff = true;
+    M.rows = ROWS_S;
+    M.k2 = moveOf(seed.key, seed.by).k2;
+    M.lines = seed.steps || 1;
+    M.cand = { rigid: moveNotes(ns, seed.key, seed.by).notes, step: ns.map((n) => stepIn(seed.key, n, M.lines)) };
+    M.picks = range(0, M.bars.length - 1).filter((i) => midiOf(M.cand.step[i]) - ms0[i] !== M.by);
+    need = need.concat(M.cand.rigid.map(midiOf), M.cand.step.map(midiOf));
+    M.steps = [{ kind: "pick", what: "fix" }, { kind: "choose", what: "sig", opts: seed.opts }];
+    M.proofAt = 1;
+  } else if (seed.ask === "told") {
+    M.k2 = moveOf(seed.key, seed.by).k2;
+    moved();
+    M.steps = [{ kind: "choose", what: "which", opts: seed.which }];
+  } else if (seed.ask === "turn") {
+    const t2 = parseMel(seed.mel2);
+    M.split = col;
+    M.k2 = seed.to;
+    M.bars = M.bars.concat(mk(t2, spell(seed.to, seed.base2, t2), 1));
+    M.kMin = Math.max(-5, M.k - FR);
+    M.kMax = Math.min(6, M.k + FR);
+    M.pickAt = M.bars.findIndex((b) => !inFrame(M.k, b.m));
+    M.picks = [M.pickAt];
+    M.steps = (seed.do || "pick frame num").split(" ").map((w) => (w === "pick" ? { kind: "pick", what: "out" } : w === "which" ? { kind: "choose", what: "which", opts: seed.which } : w === "frame" ? { kind: "frame5" } : { kind: "choose", what: "num", of: seed.num.of, opts: seed.num.opts }));
+    M.proofAt = M.steps.length - 1;
+    need = M.bars.map((b) => b.m);
+  } else if (seed.ask === "lift") {
+    const mv = moveNotes(ns, seed.key, seed.by);
+    M.split = col;
+    M.k2 = mv.k2;
+    M.bars = M.bars.concat(mk(toks, mv.notes, 1));
+    M.fMin = -FR;
+    M.fMax = FR;
+    M.steps = (seed.do || "which frame").split(" ").map((w) => (w === "which" ? { kind: "choose", what: "which", opts: seed.which } : { kind: "frame1" }));
+    M.proofAt = M.steps.length - 1;
+    need = M.bars.map((b) => b.m);
+  } else throw new Error("모르는 방식: " + seed.ask);
+  M.cols = col;
+  if (goal) { const t = nearest(goal); if (t !== undefined) need = need.concat(ms0.map((m) => m + t)); }
+  const a = Math.min(...need), b = Math.max(...need);
+  M.needRows = b - a + 1;
+  M.lo = a - Math.floor((M.rows - M.needRows) / 2);
+  M.hi = M.lo + M.rows - 1;
+  if (goal) {
+    M.sMin = M.lo - Math.min(...ms0);
+    M.sMax = M.hi - Math.max(...ms0);
+    if (M.staff) {                                                    // 오선 창을 벗어나는 자리로는 옮기지 못한다
+      const fits = (s) => moveNotes(ns, M.k, s).notes.every(inStaff);
+      while (M.sMin < 0 && !fits(M.sMin)) M.sMin++;
+      while (M.sMax > 0 && !fits(M.sMax)) M.sMax--;
+    }
+    M.valid = range(M.sMin, M.sMax).filter((s) => good(goal, s));
+  }
+  return M;
+}
+
+const F = {};
+F.start = (M) => ({ step: 0, phase: "play", s: M.s0, kd: M.k, f: 0, c: null, o: null, tries: 0, cause: null, note: null, clean: true });
+F.done = (M, st) => st.phase === "ok" && st.step === M.steps.length - 1;
+
+// 보기. 씨앗에는 부호만 있고 낱말은 여기서 만든다
+F.options = (M, st) => {
+  const sp = M.steps[st.step];
+  if (sp.kind !== "choose") return [];
+  if (sp.what === "key") { const to = { ok: moveOf(M.k, st.s).k2, still: M.k, dir: moveOf(M.k, -st.s).k2 }; return sp.opts.map((c) => ({ code: c, label: keyName(to[c]), ok: c === "ok" })); }
+  if (sp.what === "same") return sp.opts.map((c, i) => ({ code: c, label: "가나다"[i], ok: c === "rigid" }));
+  if (sp.what === "which") { const right = M.ask === "told" ? "move" : "turn"; return sp.opts.map((c) => ({ code: c, label: c === "move" ? "조옮김" : "조바꿈", ok: c === right })); }
+  if (sp.what === "sig") return sp.opts.map((c) => ({ code: c, k: sigKey(M, c), label: sigText(sigKey(M, c)), ok: c === "ok" }));
+  if (sp.what === "acc") return sp.opts.map((c) => ({ code: c, a: ACC[c], label: ACC_MARK[ACC[c]] + " " + ACC_WORD[ACC[c]], ok: ACC[c] === M.accSign }));
+  const q = F.asked(M, sp), to = { ok: q.now, same: q.was, other: q.other };
+  return sp.opts.map((c) => ({ code: c, label: to[c] + "번", ok: c === "ok" }));
+};
+// 번호 다시 붙이기에서 묻는 음: 앞쪽에서 of번이던 음. other는 두 틀에 다 있는 다른 음의 새 번호
+F.asked = (M, sp) => {
+  const bar = frontBars(M).find((b) => b.num === sp.of && b.alt === 0), pc = mod(bar.m, 12), now = degOfPc(M.k2, pc) + 1;
+  const rest = frontBars(M).map((b) => degOfPc(M.k2, b.m) + 1).filter((n) => n > 0 && n !== now && n !== sp.of);
+  return { pc, name: rowName(M.k, bar.m), was: sp.of, now, other: rest[0] };
+};
+
+// 채점. 고르지 않은 채 확정하면 채점하지 않는다(none)
+F.grade = (M, st) => {
+  const sp = M.steps[st.step];
+  if (sp.kind === "shift") {
+    if (M.valid.includes(st.s)) return { ok: true };
+    const ms = M.bars.map((b) => b.m + st.s);
+    if (sp.goal === "by") return { ok: false, code: st.s === 0 ? "by.stay" : Math.sign(st.s) !== Math.sign(M.by) ? "by.dir" : "by.count" };
+    if (sp.goal === "band") { const over = Math.max(...ms) - M.band[1]; return over > 0 ? { ok: false, code: "band.high", n: over } : { ok: false, code: "band.low", n: M.band[0] - Math.min(...ms) }; }
+    return { ok: false, code: "inst.off", n: ms.filter((m) => !onInst(M, m)).length };
+  }
+  if (sp.kind === "frame5") {
+    if (st.kd === M.k2) return { ok: true };
+    if (st.kd === M.k) return { ok: false, code: "f.stay" };
+    return { ok: false, code: "f.out", n: backBars(M).filter((b) => !inFrame(st.kd, b.m)).length };
+  }
+  if (sp.kind === "frame1") {
+    if (st.f === M.by) return { ok: true };
+    if (st.f === 0) return { ok: false, code: "f.stay" };
+    const out = backBars(M).filter((b) => !inFrame(M.k, b.m - st.f)).length;
+    return out ? { ok: false, code: "f.out", n: out } : { ok: false, code: "f.num" };
+  }
+  if (sp.kind === "pick") {
+    if (st.c === null) return { none: true, code: "pick.none" };
+    if (M.picks.includes(st.c)) return { ok: true };
+    if (sp.what === "fix") return { ok: false, code: "fix.same" };
+    return { ok: false, code: inFrame(M.k, M.bars[st.c].m) ? "pick.in" : "pick.later" };
+  }
+  if (st.o === null) return { none: true, code: "opt.none" };
+  const op = F.options(M, st)[st.o];
+  if (op.ok) return { ok: true };
+  if (sp.what === "sig") return { ok: false, code: op.code === "still" ? "sig.still" : "sig.off", n: misread(M, op.k).length };
+  if (sp.what === "acc") return op.a === M.accWas ? { ok: false, code: "acc.same" } : { ok: false, code: op.a > M.accSign ? "acc.high" : "acc.low", n: Math.abs(op.a - M.accSign) };
+  return { ok: false, code: sp.what + "." + op.code };
+};
+// 바른 답(2차 교정에 쓴다). 답이 여럿이면 지금 자리에서 가장 가까운 것
+F.answer = (M, st) => {
+  const sp = M.steps[st.step];
+  if (sp.kind === "shift") return { s: M.valid.slice().sort((a, b) => Math.abs(a - st.s) - Math.abs(b - st.s) || Math.abs(a) - Math.abs(b))[0] };
+  if (sp.kind === "frame5") return { kd: M.k2 };
+  if (sp.kind === "frame1") return { f: M.by };
+  if (sp.kind === "pick") return { c: st.c === null ? M.picks[0] : M.picks.slice().sort((a, b) => Math.abs(a - st.c) - Math.abs(b - st.c) || a - b)[0] };
+  return { o: F.options(M, st).findIndex((x) => x.ok) };
+};
+// 입력. 누르는 것은 확정이 아니다. 바뀔 값만 새 상태로 돌려준다
+F.input = (M, st, inp) => {
+  if (st.phase !== "play") return Object.assign({}, st, { note: st.phase === "fixed" ? "wait.fixed" : "wait.ok" });
+  const sp = M.steps[st.step], base = Object.assign({}, st, { cause: null, note: null });
+  const move = (key, v, min, max) => (v < min || v > max ? Object.assign(base, { note: "edge" }) : Object.assign(base, { [key]: v }));
+  if (inp.t === "a" || inp.t === "b") {
+    const d = inp.t === "a" ? -1 : 1;
+    if (sp.kind === "shift") return move("s", st.s + d, M.sMin, M.sMax);
+    if (sp.kind === "frame5") return move("kd", st.kd + d, M.kMin, M.kMax);
+    if (sp.kind === "frame1") return move("f", st.f + d, M.fMin, M.fMax);
+    if (sp.kind === "pick") return move("c", st.c === null ? (d > 0 ? 0 : M.bars.length - 1) : st.c + d, 0, M.bars.length - 1);
+    return st;
+  }
+  if (inp.t === "opt" && sp.kind === "choose" && inp.i >= 0 && inp.i < sp.opts.length) return Object.assign(base, { o: inp.i });
+  if (inp.t === "bar" && sp.kind === "pick" && inp.i >= 0 && inp.i < M.bars.length) return Object.assign(base, { c: inp.i });
+  return st;
+};
+// 확정. 허용하는 전이: play → ok / play → play(까닭) → fixed → ok / ok → 다음 단계
+F.confirm = (M, st) => {
+  if (st.phase === "ok") {
+    if (st.step + 1 < M.steps.length) return { st: Object.assign({}, st, { step: st.step + 1, phase: "play", c: null, o: null, tries: 0, cause: null, note: null }), ev: "step" };
+    return { st, ev: "done" };
+  }
+  if (st.phase === "fixed") return { st: Object.assign({}, st, { phase: "ok", cause: null, note: null }), ev: "ok" };
+  const g = F.grade(M, st);
+  if (g.none) return { st: Object.assign({}, st, { note: g.code }), ev: null };
+  if (g.ok) return { st: Object.assign({}, st, { phase: "ok", cause: null, note: null }), ev: "ok" };
+  if (st.tries >= 1) return { st: Object.assign({}, st, F.answer(M, st), { phase: "fixed", tries: st.tries + 1, cause: null, note: null, clean: false }), ev: "fix" };
+  return { st: Object.assign({}, st, { tries: 1, cause: g, note: null, clean: false }), ev: "no" };
+};
+
+// ── 문구 ──
+const up = (s) => (s > 0 ? "위" : "아래");
+const word = (s) => (s > 0 ? { v: "올려", i: "올라", t: "올리려고", p: "올린" } : { v: "내려", i: "내려", t: "내리려고", p: "내린" });
+const TAG = { shift: "키 맞추기", frame5: "틀 맞추기", frame1: "틀 맞추기", pick: "자리 찾기", key: "조 읽기", same: "견주기", num: "번호 붙이기", which: "가르기", sig: "조표 고르기", acc: "표 고르기" };
+const TIP = { "": "", names: " 줄 옆의 글자는 이름, 숫자는 번호예요.", staff: " 오선의 음표가 어떻게 움직이는지 보세요." };
+const NOTE = {
+  "edge": "화면의 끝이에요. 반대쪽으로 옮겨 보세요.",
+  "pick.none": "먼저 막대를 눌러 음을 골라 주세요.",
+  "opt.none": "먼저 보기를 하나 골라 주세요.",
+  "wait.fixed": "바른 답으로 옮겨 두었어요. 확정을 눌러 주세요.",
+  "wait.ok": "다음을 눌러 이어 가세요.",
+};
+const FIX = {
+  shift: "바른 자리로 옮겨 두었어요. 확정을 눌러 주세요.",
+  frame5: "뒤쪽 틀을 맞춰 두었어요. 확정을 눌러 주세요.",
+  frame1: "뒤쪽 틀을 맞춰 두었어요. 확정을 눌러 주세요.",
+  pick: "바른 음을 골라 두었어요. 확정을 눌러 주세요.",
+  choose: "바른 보기를 골라 두었어요. 확정을 눌러 주세요.",
+};
+F.card = (M, st) => {
+  const sp = M.steps[st.step], n = Math.abs(M.by), w = word(M.by);
+  if (sp.kind === "shift") return sp.goal === "by" ? "키를 " + n + "칸 " + w.v + " 주세요." + TIP[M.tip] : sp.goal === "band" ? "가락이 손님 음역(점선 상자) 안에 다 들어오게 키를 맞춰 주세요." : M.inst.name + "에는 오른쪽에 표시한 음만 있어요. 칠 수 있게 옮겨 주세요.";
+  if (sp.kind === "pick") return sp.what === "fix" ? n + "칸 " + w.t + " 음표만 " + Math.abs(M.lines) + "줄씩 " + w.p + " 악보예요. " + n + "칸이 아닌 음을 찾아 주세요." : "앞쪽 틀을 끝까지 깔았어요. 처음으로 틀 밖에 놓인 음을 찾아 주세요.";
+  if (sp.kind === "frame5") return "뒤쪽 틀을 한 걸음씩 옮겨 뒤쪽 가락을 모두 밝은 줄에 놓아 주세요.";
+  if (sp.kind === "frame1") return "뒤쪽 틀을 옮겨 뒤쪽 가락의 번호가 앞과 같아지게 해 주세요.";
+  if (sp.what === "key") return "지금은 무슨 조일까요? 1번 줄의 이름을 읽어 보세요.";
+  if (sp.what === "same") return "점선이 원래 가락이에요. 가와 나 가운데 같은 가락을 골라 주세요.";
+  if (sp.what === "sig") return M.ask === "fix" ? "어떤 조표로 바꾸면 모든 음이 " + n + "칸 " + up(M.by) + "가 될까요?" : "옮긴 가락의 악보예요. 줄 옆의 이름을 보고 조표를 골라 주세요.";
+  if (sp.what === "acc") { const b = M.bars[M.accAt]; return (b.alt > 0 ? "올린 " : "내린 ") + b.num + "번 음이에요. " + keyName(M.k) + "에서는 " + ACC_WORD[M.accWas] + "였어요. 새 조에서는 어떤 표일까요?"; }
+  if (sp.what === "which") return M.ask === "told" ? "노래 전체를 " + n + "칸 " + w.v + " 불렀어요. 이런 일을 뭐라고 할까요?" : M.ask === "turn" ? "틀 밖의 음이 나왔어요. 곡 안에서 생긴 이런 일을 뭐라고 할까요?" : "후렴이 곡 안에서 " + n + "칸 " + w.i + "갔어요. 이런 일을 뭐라고 할까요?";
+  const q = F.asked(M, sp);
+  return q.name + " 음은 앞쪽에서 " + q.was + "번이었어요. 뒤쪽 틀에서는 몇 번일까요?";
+};
+F.msg = (M, st) => {
+  const sp = M.steps[st.step], n = Math.abs(M.by), w = word(M.by);
+  if (st.note) return NOTE[st.note];
+  if (st.phase === "fixed") return FIX[sp.kind];
+  if (st.phase === "ok") {
+    if (sp.kind === "shift") return sp.goal === "by" ? "번호는 그대로, 이름만 바뀌었어요. 조옮김이에요." : sp.goal === "band" ? "음역에 다 들어왔어요. 번호는 그대로예요." : "모든 음이 " + M.inst.name + "에 있어요. 번호는 그대로예요.";
+    if (sp.kind === "pick") { if (sp.what !== "fix") return "여기부터는 앞쪽 틀로 설명할 수 없어요."; const d = midiOf(M.cand.step[st.c]) - M.bars[st.c].m; return "이 음은 " + Math.abs(d) + "칸 " + w.i + "갔어요. " + n + "칸이 아니에요."; }
+    if (sp.kind === "frame5") { const d = diffRows(M.k, M.k2); return d.came.length === 1 ? "줄 하나만 바뀌었어요(" + noteName(d.gone[0]) + " → " + noteName(d.came[0]) + "). 가까운 조예요." : "줄 " + d.came.length + "개가 바뀌었어요."; }
+    if (sp.kind === "frame1") return "번호가 앞과 같아요. " + n + "칸 옮겼는데 줄은 " + diffRows(M.k, M.k2).came.length + "개가 달라요.";
+    if (sp.what === "key") { const x = noteName(scaleOf(moveOf(M.k, st.s).k2)[0]); return "1번 줄의 이름이 " + x + ". 그래서 " + x + "장조예요."; }
+    if (sp.what === "same") return "모든 음이 " + n + "칸씩 " + w.i + "갔어요. 간격이 그대로예요.";
+    if (sp.what === "sig") return M.ask === "fix" ? "음표는 그대로 두고 조표만 바꿨어요. 모든 음이 " + n + "칸 " + up(M.by) + "예요." : M.k2 === 0 ? "줄 옆의 이름에 표가 없어요. 그래서 조표도 없어요." : "조표는 줄 옆의 이름에 붙은 표를 모은 거예요(" + sigOf(M.k2).map(noteName).join(" ") + ").";
+    if (sp.what === "acc") { const b = M.bars[M.accAt]; return b.num + "번 줄의 이름은 " + noteName(scaleOf(M.k2)[b.num - 1]) + ". 거기서 1칸 " + up(b.alt) + "는 " + noteName(moveNotes([b.n], M.k, M.by).notes[0]) + ". 그래서 " + ACC_WORD[M.accSign] + "예요."; }
+    if (sp.what === "which") return M.ask === "told" ? "노래 전체를 옮겼어요. 조옮김이에요." : "곡 안에서 조가 바뀌었어요. 조바꿈이에요.";
+    const q = F.asked(M, sp);
+    return "이름은 그대로 " + q.name + ", 번호는 " + q.was + "에서 " + q.now + ". 조바꿈이에요.";
+  }
+  if (st.cause) {
+    const c = st.cause.code, k = st.cause.n, num = M.accAt >= 0 ? M.bars[M.accAt].num : 0;
+    if (c === "by.stay") return "아직 원래 키예요. " + n + "칸 " + w.v + " 주세요.";
+    if (c === "by.dir") return "방향이 반대예요. " + up(M.by) + "로 " + n + "칸이에요.";
+    if (c === "by.count") return "지금은 " + Math.abs(st.s) + "칸 " + up(st.s) + "예요. " + n + "칸이면 돼요.";
+    if (c === "band.high") return "가장 높은 음이 음역 위로 " + k + "칸 나갔어요.";
+    if (c === "band.low") return "가장 낮은 음이 음역 아래로 " + k + "칸 나갔어요.";
+    if (c === "inst.off") return M.inst.name + "에 없는 음이 " + k + "개 있어요.";
+    if (c === "f.stay") return "뒤쪽 틀이 아직 앞과 같아요. 옮겨 보세요.";
+    if (c === "f.out") return "뒤쪽에 틀 밖의 음이 " + k + "개 있어요.";
+    if (c === "f.num") return "틀 안이지만 번호가 앞과 달라요.";
+    if (c === "pick.in") return "그 음은 밝은 줄 위에 있어요. 틀 안이에요.";
+    if (c === "pick.later") return "틀 밖이 맞아요. 그런데 처음은 아니에요.";
+    if (c === "fix.same") return "그 음은 " + n + "칸 " + w.i + "갔어요. 그렇지 않은 음을 찾아 주세요.";
+    if (c === "key.still") return "가락을 옮기면 틀도 함께 가요. 1번 줄을 보세요.";
+    if (c === "key.dir") return "그쪽은 반대 방향이에요. 1번 줄을 보세요.";
+    if (c === "same.step") return "그쪽은 음마다 옮겨 간 칸 수가 달라요.";
+    if (c === "sig.still") return "조표가 그대로예요. 이대로 읽으면 음 " + k + "개가 다른 줄에서 나요.";
+    if (c === "sig.off") return "이 조표로 읽으면 음 " + k + "개가 다른 줄에서 나요.";
+    if (c === "acc.same") return "표의 모양은 따라가지 않아요. 새 조의 " + num + "번 줄 이름을 보세요.";
+    if (c === "acc.high") return "그 표를 붙이면 " + k + "칸 높아요. " + num + "번 줄 이름을 보세요.";
+    if (c === "acc.low") return "그 표를 붙이면 " + k + "칸 낮아요. " + num + "번 줄 이름을 보세요.";
+    if (c === "num.same") return "틀이 바뀌면 번호도 바뀌어요. 뒤쪽 1번 줄부터 세요.";
+    if (c === "num.other") return "그 번호는 다른 음의 새 번호예요. 다시 세어 보세요.";
+    if (c === "which.move") return "조옮김은 곡 전체를 옮기는 일이에요. 여기는 곡 안이에요.";
+    if (c === "which.turn") return "조바꿈은 곡 안에서 틀이 바뀌는 일이에요. 여기는 노래 전체예요.";
+    return "";
+  }
+  if (sp.kind === "shift") return st.s === 0 ? "원래 키예요." : "원래 키에서 " + Math.abs(st.s) + "칸 " + up(st.s) + "예요.";
+  if (sp.kind === "frame5") return st.kd === M.k ? "뒤쪽 틀이 앞과 같아요." : "뒤쪽 틀은 " + keyName(st.kd) + ". 앞과 다른 줄 " + diffRows(M.k, st.kd).came.length + "개.";
+  if (sp.kind === "frame1") return st.f === 0 ? "뒤쪽 틀이 앞과 같아요." : "뒤쪽 틀은 앞에서 " + Math.abs(st.f) + "칸 " + up(st.f) + "예요.";
+  if (sp.kind === "pick") return st.c === null ? "막대를 눌러 음을 골라 주세요." : st.c + 1 + "번째 음을 골랐어요.";
+  if (st.o === null) return sp.what === "same" ? "가와 나를 눌러 점선과 견줘 보세요." : sp.what === "sig" ? "보기를 눌러 조표를 오선에 붙여 보세요." : sp.what === "acc" ? "보기를 눌러 표를 음표에 붙여 보세요." : "보기를 하나 골라 주세요.";
+  const lab = F.options(M, st)[st.o].label;
+  return sp.what === "same" ? lab + "를 보고 있어요. 점선이 원래 가락이에요." : "고른 보기: " + lab;
+};
+
+// ── 화면에 그릴 것. 판단 전에는 답이 되는 표시(막대의 번호, 틀 밖 표시, 조표)를 내지 않는다 ──
+const staffNote = (b, n, sign, mark) => ({ col: b.col, len: b.len, pos: staffPos(n), led: ledgersOf(staffPos(n)), sign, mark });
+F.view = (M, st, last) => {
+  const sp = M.steps[st.step], ok = st.phase === "ok", done = F.done(M, st), code = st.cause ? st.cause.code : "";
+  const rows = range(M.lo, M.hi), ghost = () => M.bars.map((b) => ({ col: b.col, len: b.len, m: b.m }));
+  const gut = (k, nums) => rows.filter((m) => inFrame(k, m)).map((m) => ({ m, name: rowName(k, m), num: nums ? String(degOfPc(k, m) + 1) : "", tonic: degOfPc(k, m) === 0 }));
+  const pk = sp.kind === "choose" && st.o !== null ? F.options(M, st)[st.o] : null;       // 고른 보기
+  const off = code.slice(0, 4) === "sig." ? misread(M, pk.k) : code.slice(0, 4) === "acc." ? [M.accAt] : [];   // 까닭에 해당하는 음
+  const V = { tag: M.ask === "fix" ? "악보 수리" : TAG[sp.kind === "choose" ? sp.what : sp.kind], card: F.card(M, st), msg: F.msg(M, st), cols: M.cols, rows: M.rows, lo: M.lo, hi: M.hi, frames: [], gutL: [], gutR: [], head: "", headL: "", headR: "", band: M.band, pegs: null, pegName: "", divider: M.split, cursor: null, ghosts: [], bars: [], barShift: 0, ops: null, staff: null };
+  V.main = ok ? (st.step === M.steps.length - 1 ? (last ? "처음으로" : "다음 곡") : "다음") : "확정";
+  if (sp.kind === "choose") V.ops = { kind: "opts", opts: F.options(M, st).map((o, i) => ({ label: o.label, on: st.o === i })) };
+  else V.ops = { kind: "two", a: { shift: "키 내리기", frame5: "♭ 쪽 한 걸음", frame1: "틀 내리기", pick: "앞 음" }[sp.kind], b: { shift: "키 올리기", frame5: "♯ 쪽 한 걸음", frame1: "틀 올리기", pick: "뒤 음" }[sp.kind], dir: sp.kind === "pick" || sp.kind === "frame5" ? "h" : "v" };
+  if (M.ask === "same") {
+    const kr = moveOf(M.k, M.by).k2;
+    V.ghosts = ghost();
+    if (ok) { V.frames = [{ c0: 0, c1: M.cols, k: kr, shift: 0, edge: "L" }]; V.gutL = gut(kr, true); V.head = keyName(kr); }
+    if (pk) V.bars = M.bars.map((b, i) => ({ col: b.col, len: b.len, m: midiOf(M.cand[pk.code][i]), label: ok ? roleText({ num: b.num, alt: b.alt }) : "", mark: false, ring: false }));
+    return V;
+  }
+  if (M.ask === "fix") {
+    // 음표만 옮긴 악보: 조표가 그대로라 틀도 그대로다. 끝나면 새 조표의 틀과 번호가 보인다
+    const pick = sp.kind === "pick", kNow = done ? M.k2 : M.k, cand = done ? M.cand.rigid : M.cand.step, found = !pick || ok ? M.picks : [];
+    V.frames = [{ c0: 0, c1: M.cols, k: kNow, shift: 0, edge: "L" }];
+    V.gutL = gut(kNow, true);
+    V.head = keyName(kNow);
+    V.ghosts = ghost();
+    V.cursor = pick ? st.c : null;
+    V.bars = M.bars.map((b, i) => {
+      const m = midiOf(cand[i]), hit = !done && found.includes(i);
+      return { col: b.col, len: b.len, m, label: done ? String(b.num) : hit ? Math.abs(m - b.m) + "칸" : "", mark: hit || (!done && off.includes(i)), ring: false };
+    });
+    V.staff = { sig: done ? M.k2 : pk ? pk.k : M.k, cursor: V.cursor, notes: M.cand.step.map((n, i) => staffNote(M.bars[i], n, null, !done && (found.includes(i) || off.includes(i)))) };
+    return V;
+  }
+  if (M.split === null) {
+    const cur = moveOf(M.k, st.s).k2, ki = M.steps.findIndex((x) => x.what === "key"), known = ki < 0 || st.step > ki || (st.step === ki && ok);
+    V.frames = [{ c0: 0, c1: M.cols, k: M.k, shift: st.s, edge: "L" }];
+    V.gutL = gut(cur, true);
+    V.head = known ? keyName(cur) : "□장조";
+    V.barShift = st.s;
+    if (st.s !== 0) V.ghosts = ghost();
+    if (M.inst) { V.pegs = rows.filter((m) => onInst(M, m)); V.pegName = M.inst.name; }
+    V.bars = M.bars.map((b, i) => {
+      const m = b.m + st.s;
+      const mark = (code === "band.high" && m > M.band[1]) || (code === "band.low" && m < M.band[0]) || (code === "inst.off" && !onInst(M, m)) || off.includes(i);
+      return { col: b.col, len: b.len, m: b.m, label: roleText({ num: b.num, alt: b.alt }), mark, ring: false };
+    });
+    if (M.staff) {
+      // 오선: 음표는 글자만큼 움직인다. 조표는 고르기 전에 빈 상자다. 표 고르기는 조표를 보이고 그 음의 표를 비운다
+      const mv = moveNotes(M.bars.map((b) => b.n), M.k, st.s), isAcc = M.ask === "acc";
+      const sign = (n, i) => (isAcc && i === M.accAt ? (sp.what === "acc" && pk ? pk.a : "box") : writeNote(mv.k2, n).sign);
+      V.staff = { sig: isAcc ? mv.k2 : sp.what === "sig" && pk ? pk.k : null, cursor: null, notes: mv.notes.map((n, i) => staffNote(M.bars[i], n, sign(n, i), off.includes(i))) };
+    }
+    return V;
+  }
+  const front = (b) => ({ col: b.col, len: b.len, m: b.m, label: String(b.num), mark: false, ring: false });
+  if (M.ask === "turn") {
+    const iF = M.steps.findIndex((x) => x.kind === "frame5"), framed = iF >= 0 ? st.step >= iF : done, kd = iF >= 0 ? st.kd : M.k2;
+    if (!framed) {
+      // 자리 찾기와 가르기: 앞쪽 틀을 끝까지 깐다. 찾은 뒤에는 그 음에 "밖"
+      const found = sp.kind !== "pick" || ok;
+      V.frames = [{ c0: 0, c1: M.cols, k: M.k, shift: 0, edge: "L" }];
+      V.gutL = gut(M.k, true);
+      V.head = keyName(M.k) + "의 틀";
+      V.divider = null;
+      V.cursor = sp.kind === "pick" ? st.c : null;
+      V.bars = M.bars.map((b, i) => ({ col: b.col, len: b.len, m: b.m, label: found && i === M.pickAt ? "밖" : "", mark: found && i === M.pickAt, ring: false }));
+      return V;
+    }
+    const numsOn = done, q = sp.what === "num" ? F.asked(M, sp) : null;
+    V.frames = [{ c0: 0, c1: M.split, k: M.k, shift: 0, edge: "L" }, { c0: M.split, c1: M.cols, k: kd, shift: 0, edge: "R" }];
+    V.gutL = gut(M.k, true);
+    V.gutR = gut(kd, numsOn);
+    V.headL = "앞 · " + keyName(M.k);
+    V.headR = "뒤 · " + keyName(kd);
+    V.bars = M.bars.map((b) => {
+      if (b.seg === 0) return Object.assign(front(b), { ring: !!q && mod(b.m, 12) === q.pc });
+      const out = code === "f.out" && !inFrame(kd, b.m);
+      return { col: b.col, len: b.len, m: b.m, label: out ? "밖" : numsOn ? String(degOfPc(M.k2, b.m) + 1) : "", mark: out, ring: !!q && mod(b.m, 12) === q.pc };
+    });
+    return V;
+  }
+  const asking = sp.what === "which", kf = moveOf(M.k, st.f).k2, numsOn = done && !asking;
+  V.frames = [{ c0: 0, c1: M.split, k: M.k, shift: 0, edge: "L" }, { c0: M.split, c1: M.cols, k: M.k, shift: st.f, edge: "R" }];
+  V.gutL = gut(M.k, true);
+  V.gutR = asking ? [] : gut(kf, numsOn);
+  V.headL = "앞 · " + keyName(M.k);
+  V.headR = asking ? "뒤 · □장조" : "뒤 · " + keyName(kf);
+  V.bars = M.bars.map((b) => {
+    if (b.seg === 0) return front(b);
+    const out = code === "f.out" && !inFrame(M.k, b.m - st.f);
+    return { col: b.col, len: b.len, m: b.m, label: out ? "밖" : numsOn ? String(b.num) : "", mark: out, ring: false };
+  });
+  return V;
+};
+
+// ── 소리. pitches는 지금 화면의 막대가 내는 소리, sched의 proof는 맞힌 뒤의 증거 ──
+F.pitches = (M, st) => {
+  if (M.ask === "same") { const code = st.o === null ? null : F.options(M, st)[st.o].code; return (code ? M.cand[code] : M.bars.map((b) => b.n)).map(midiOf); }
+  if (M.ask === "fix") return (F.done(M, st) ? M.cand.rigid : M.cand.step).map(midiOf);
+  return M.bars.map((b) => b.m + (M.split === null ? st.s : 0));
+};
+F.sched = (M, st, mode) => {
+  const seq = (bars, at, ms) => bars.map((b, i) => ({ t: at + b.col * UNIT, dur: b.len * UNIT * 0.92, m: ms[i] }));
+  const orig = M.bars.map((b) => b.m), later = M.cols * UNIT + GAP;
+  if (mode !== "proof") return seq(M.bars, 0, F.pitches(M, st));
+  if (M.split !== null) return seq(M.bars, 0, orig);
+  const after = M.cand ? M.cand.rigid.map(midiOf) : orig.map((m) => m + st.s);
+  return seq(M.bars, 0, orig).concat(seq(M.bars, later, after));
+};
+
+// ── 출제 검사. 빈 배열이면 통과 ──
+F.check = (M) => {
+  const bad = [], st0 = F.start(M), lo = Math.min(...M.bars.map((b) => b.m)), hi = Math.max(...M.bars.map((b) => b.m));
+  if (M.needRows > M.rows) bad.push("창 " + M.rows + "줄에 들어오지 않는다(" + M.needRows + "줄)");
+  if (M.cols > MAXCOLS) bad.push("자리가 " + MAXCOLS + "개를 넘는다(" + M.cols + ")");
+  if (M.bars.some((b) => Math.abs(b.n.a) > 2 || !Number.isInteger(b.n.o))) bad.push("철자할 수 없는 음이 있다");
+  if (M.bars.some((b) => b.m < M.lo || b.m > M.hi)) bad.push("창 밖의 음이 있다");
+  const keys = [M.k].concat(M.k2 === null ? [] : [M.k2], M.by && M.split === null ? [moveOf(M.k, M.by).k2] : [], M.valid.map((s) => moveOf(M.k, s).k2));
+  if (keys.some((k) => Math.abs(k) > KMAX)) bad.push("조표가 " + KMAX + "개를 넘는 조가 답이다(" + keys.filter((k) => Math.abs(k) > KMAX).map(keyName).join(", ") + ")");
+  if (M.staff) {
+    const shown = M.ask === "fix" ? [M.cand.step] : (M.steps[0].kind === "shift" ? range(M.sMin, M.sMax) : [M.s0]).map((s) => moveNotes(M.bars.map((b) => b.n), M.k, s).notes);
+    if (!shown.every((ns) => ns.every(inStaff))) bad.push("오선 창을 벗어나는 음이 있다");
+    if (M.ask !== "acc" && M.bars.some((b) => b.alt !== 0)) bad.push("조표를 묻는 가락에 임시표가 있다");
+  }
+  if (M.ask === "fix") {
+    if (moveOf(M.k, M.by).d !== M.lines) bad.push("음표를 옮긴 줄 수가 옮길 칸 수와 맞지 않는다");
+    if (!M.picks.length || M.picks.length === M.bars.length) bad.push("정한 칸이 아닌 음이 없거나 전부다");
+  }
+  if (M.ask === "acc") {
+    if (M.bars.filter((b) => b.alt !== 0).length !== 1) bad.push("임시표가 붙는 음이 하나가 아니다");
+    else if (![1, 0, -1].includes(M.accSign) || ![1, 0, -1].includes(M.accWas)) bad.push("겹표가 붙는다");
+  }
+  if (M.s0 !== 0 && (lo + M.s0 < M.lo || hi + M.s0 > M.hi)) bad.push("옮긴 가락이 창 밖이다");
+  if ((M.ask === "told" || M.staff) && M.by === 0) bad.push("옮긴 거리가 0이다");
+  M.steps.forEach((sp, i) => {
+    if (sp.kind === "shift") {
+      if (!M.valid.length) bad.push("옮겨서 맞출 수 있는 자리가 없다");
+      if (M.valid.includes(0)) bad.push("옮기지 않아도 이미 맞다");
+      if (sp.goal === "band" && M.band[1] - M.band[0] < hi - lo) bad.push("음역이 가락보다 좁다");
+    }
+    if (sp.kind === "pick" && sp.what !== "fix" && (M.pickAt < 0 || M.bars[M.pickAt].seg !== 1)) bad.push("틀 밖의 첫 음이 뒤쪽에 없다");
+    if (sp.kind === "frame5" && (M.k2 < M.kMin || M.k2 > M.kMax)) bad.push("새 틀이 옮길 수 있는 폭 밖이다");
+    if (sp.kind === "frame1") {
+      const same = range(M.fMin, M.fMax).filter((f) => backBars(M).every((b, j) => { const d = degOfPc(M.k, b.m - f); return d >= 0 && d + 1 === frontBars(M)[j].num; }));
+      if (same.length !== 1 || same[0] !== M.by) bad.push("번호가 앞과 같아지는 틀이 하나가 아니다");
+      if (M.by === 0) bad.push("옮긴 거리가 0이다");
+    }
+    if (sp.kind === "choose") {
+      // 조 읽기의 보기는 옮긴 자리에 따라 달라지므로 받아들이는 자리마다 본다
+      const all = (sp.what === "key" ? M.valid.map((s) => ({ s })) : [{}]).map((p) => F.options(M, Object.assign({}, st0, { step: i }, p))), ops = all[0] || [];
+      if (!all.length || all.some((x) => x.filter((o) => o.ok).length !== 1)) bad.push("바른 보기가 하나가 아니다");
+      all.filter((x) => new Set(x.map((o) => o.label)).size !== x.length || x.some((o) => /undefined|NaN/.test(o.label))).slice(0, 1).forEach((x) => bad.push("보기의 낱말이 겹치거나 비었다(" + x.map((o) => o.label).join(", ") + ")"));
+      if (sp.what === "same" && M.cand.rigid.every((n, j) => midiOf(n) === midiOf(M.cand.step[j]))) bad.push("두 보기가 같은 가락이다");
+      if (sp.what === "num") { const q = F.asked(M, sp); if (!(q.now > 0) || q.now === q.was) bad.push("묻는 음의 번호가 바뀌지 않는다"); }
+      if (sp.what === "sig") {
+        if (ops.some((o) => Math.abs(o.k) > 7)) bad.push("없는 조표가 보기에 있다");
+        if (misread(M, M.k2).length) bad.push("바른 조표로 읽어도 가락이 다르다");
+        ops.filter((o) => !o.ok && !misread(M, o.k).length).forEach((o) => bad.push("조표 '" + o.label + "'로 읽어도 가락이 같다"));
+      }
+    }
+  });
+  if (M.split !== null) {
+    if (!frontBars(M).every((b) => inFrame(M.k, b.m))) bad.push("앞쪽 가락에 틀 밖의 음이 있다");
+    if (M.k2 === M.k) bad.push("앞뒤의 틀이 같다");
+    if (M.ask === "turn") {                                            // 틀을 맞추지 않는 곡도 끝에 새 틀을 보여 주므로 늘 본다
+      const fit = fitFrames(backBars(M).map((b) => b.m), range(-5, 6));
+      if (fit.length !== 1 || fit[0] !== M.k2) bad.push("뒤쪽 가락에 맞는 틀이 하나가 아니다(" + fit.map(keyName).join(", ") + ")");
+    }
+  }
+  return bad;
+};
+
+// ── 장면 전수: 단계마다 손으로 만들 수 있는 모든 상태와 그 뒤의 확정 결과 ──
+F.scenes = (M) => {
+  const out = [];
+  let st = F.start(M);
+  M.steps.forEach((sp, i) => {
+    const vars = sp.kind === "shift" ? range(M.sMin, M.sMax).map((s) => ({ s })) : sp.kind === "frame5" ? range(M.kMin, M.kMax).map((kd) => ({ kd })) : sp.kind === "frame1" ? range(M.fMin, M.fMax).map((f) => ({ f })) : sp.kind === "pick" ? [{ c: null }].concat(M.bars.map((_, c) => ({ c }))) : [{ o: null }].concat(sp.opts.map((_, o) => ({ o })));
+    vars.forEach((p) => {
+      const a = Object.assign({}, st, p);
+      out.push(a);
+      const r1 = F.confirm(M, a);
+      out.push(r1.st);
+      if (r1.ev === "no") { const r2 = F.confirm(M, r1.st); out.push(r2.st, F.input(M, r2.st, { t: "a" }), F.confirm(M, r2.st).st); }
+      if (r1.ev === "ok") out.push(F.input(M, r1.st, { t: "b" }));
+    });
+    if (sp.kind !== "choose") {
+      const key = { shift: "s", frame5: "kd", frame1: "f", pick: "c" }[sp.kind], lims = { shift: [M.sMin, M.sMax], frame5: [M.kMin, M.kMax], frame1: [M.fMin, M.fMax], pick: [0, M.bars.length - 1] }[sp.kind];
+      out.push(F.input(M, Object.assign({}, st, { [key]: lims[0] }), { t: "a" }), F.input(M, Object.assign({}, st, { [key]: lims[1] }), { t: "b" }));
+    }
+    st = F.confirm(M, Object.assign({}, st, F.answer(M, st))).st;
+    if (i + 1 < M.steps.length) st = F.confirm(M, st).st;
+  });
+  return out;
+};
+
+// ═══ 3. SEEDS ═══ 씨앗에는 방식(ask), 조(key: 조표의 수), 으뜸음의 건반 번호(base), 번호로 적은 가락(mel), 조건만 적는다.
+// ask: move 정한 칸만큼 옮기기 · fit 음역에 맞추기 · same 같은 가락 고르기 · inst 악기에 맞추기 · sig 조표 고르기 · fix 악보 수리 · acc 표 고르기 · told 가르기(조옮김 쪽) · turn 가까운 조로 조바꿈 · lift 후렴의 키 올림
+// opts와 which는 보기의 차례다. 낱말과 정답은 엔진이 만든다. tip은 카드에 덧붙이는 한 줄, moved는 옮겨 놓은 채로 시작, do는 단계의 차례다
+const SPIKE = { id: "sp", name: "격자 여섯 곡", jobs: [
+  { id: "sp-1", ask: "move", key: 0, base: 60, mel: "1 1 5 5 6 6 5-", by: 2, tip: "names" },
+  { id: "sp-2", ask: "fit", key: 0, base: 60, mel: "1 1 5 5 6 6 5-", band: [58, 67], opts: ["still", "ok", "dir"] },
+  { id: "sp-3", ask: "same", key: 0, base: 60, mel: "1 2 3 1", by: 2, steps: 1, opts: ["rigid", "step"] },
+  { id: "sp-4", ask: "inst", key: 2, base: 62, mel: "3 2 1 2 3 3 3-", inst: { key: 0, lo: 60 } },
+  { id: "sp-5", ask: "turn", key: 0, base: 60, mel: "1 3 2 5", to: 1, base2: 67, mel2: "4 3 7, 1", num: { of: 5, opts: ["same", "other", "ok"] } },
+  { id: "sp-6", ask: "lift", key: 0, base: 60, mel: "3 3 4 5", by: 1, which: ["move", "turn"] },
+] };
+const SPIKE2 = { id: "s2", name: "오선과 가르기", jobs: [
+  { id: "sp-7", ask: "sig", key: 0, base: 60, mel: "3 2 1 2 3 3 3-", by: 2, tip: "staff", opts: ["still", "ok", "flip"] },
+  { id: "sp-8", ask: "fix", key: 0, base: 60, mel: "1 2 3 1", by: 2, steps: 1, opts: ["flip", "still", "ok"] },
+  { id: "sp-9", ask: "acc", key: 0, base: 60, mel: "5 #4 5", by: 5, moved: true },
+  { id: "sp-10", ask: "told", key: 0, base: 60, mel: "1 1 5 5 6 6 5-", by: -2, which: ["turn", "move"] },
+] };
+// 방 여덟 개. 방 하나가 사다리의 한 단이다. 앞의 두 곡은 새 개념, 마지막 곡은 마감 곡이다
+const TW = "1 1 5 5 6 6 5-", MA = "3 2 1 2 3 3 3-", OJ = "3 3 4 5 5 4 3 2", K3 = ["still", "ok", "dir"], S3 = ["still", "ok", "flip"], N3 = ["same", "other", "ok"];
+const BELL = { key: 0, lo: 60, hi: 72, name: "핸드벨" }, KAL = { key: 0, lo: 60 };
+const ROOMS = [
+  { id: "d0", name: "0단 같은 노래", jobs: [
+    { id: "d0-01", ask: "move", key: 0, base: 60, mel: TW, by: 2, tip: "names" },
+    { id: "d0-02", ask: "same", key: 0, base: 60, mel: "1 2 3 1", by: 2, steps: 1, opts: ["rigid", "step"] },
+    { id: "d0-03", ask: "move", key: 0, base: 60, mel: MA, by: -2 },
+    { id: "d0-04", ask: "same", key: 0, base: 60, mel: "1 3 5 3", by: 2, steps: 1, opts: ["step", "rigid"] },
+    { id: "d0-05", ask: "move", key: 1, base: 55, mel: TW, by: 2 },
+    { id: "d0-06", ask: "same", key: -1, base: 65, mel: "3 2 1-", by: 2, steps: 1, opts: ["rigid", "step"] },
+    { id: "d0-07", ask: "move", key: -1, base: 65, mel: "5 6 5 4 3 4 5-", by: -3 },
+  ] },
+  { id: "d1", name: "1단 키 맞춤", jobs: [
+    { id: "d1-01", ask: "fit", key: 0, base: 60, mel: TW, band: [58, 67], opts: K3 },
+    { id: "d1-02", ask: "fit", key: 0, base: 60, mel: "1 2 3 1", band: [63, 69], opts: K3 },
+    { id: "d1-03", ask: "move", key: 0, base: 60, mel: OJ, by: 3, opts: ["dir", "ok", "still"] },
+    { id: "d1-04", ask: "fit", key: -1, base: 65, mel: "5 3 3- 4 2 2-", band: [62, 67], opts: K3 },
+    { id: "d1-05", ask: "fit", key: 1, base: 67, mel: MA, band: [60, 64], opts: ["ok", "dir", "still"] },
+    { id: "d1-06", ask: "fit", key: 2, base: 62, mel: TW, band: [59, 68], opts: K3 },
+    { id: "d1-07", ask: "fit", key: -3, base: 63, mel: "1 1 1 2 3- 2-", band: [58, 62], opts: ["dir", "still", "ok"] },
+  ] },
+  { id: "d2", name: "2단 악기 손님", jobs: [
+    { id: "d2-01", ask: "inst", key: 2, base: 62, mel: MA, inst: KAL },
+    { id: "d2-02", ask: "inst", key: -1, base: 65, mel: "1 2 3 4 5 5 5-", inst: KAL },
+    { id: "d2-03", ask: "inst", key: -2, base: 58, mel: TW, inst: BELL },
+    { id: "d2-04", ask: "inst", key: -3, base: 63, mel: "1 2 3 1", inst: KAL },
+    { id: "d2-05", ask: "inst", key: 3, base: 57, mel: "3 2 1- 3 2 1-", inst: BELL },
+    { id: "d2-06", ask: "inst", key: -4, base: 56, mel: "5 3 1 3", inst: KAL, opts: ["still", "dir", "ok"] },
+    { id: "d2-07", ask: "inst", key: 4, base: 64, mel: OJ, inst: BELL },
+  ] },
+  { id: "d3", name: "3단 악보로 옮기기", jobs: [
+    { id: "d3-01", ask: "sig", key: 0, base: 60, mel: MA, by: 2, tip: "staff", opts: S3 },
+    { id: "d3-02", ask: "sig", key: 0, base: 60, mel: "1 2 3 4", by: 3, moved: true, opts: ["flip", "still", "ok"] },
+    { id: "d3-03", ask: "fix", key: 0, base: 60, mel: "1 2 3 1", by: 2, steps: 1, opts: ["flip", "still", "ok"] },
+    { id: "d3-04", ask: "sig", key: 1, base: 67, mel: "5 4 3 2 1-", by: -2, opts: ["still", "ok", "next"] },
+    { id: "d3-05", ask: "fix", key: 2, base: 62, mel: "1 2 3 1", by: 2, steps: 1, opts: S3 },
+    { id: "d3-06", ask: "sig", key: -1, base: 65, mel: "5 6 5 4 3 4 5-", by: 2, moved: true, opts: ["still", "ok", "next"] },
+    { id: "d3-07", ask: "fix", key: -1, base: 65, mel: "5 4 3 2 1-", by: -2, steps: -1, opts: ["ok", "still", "flip"] },
+    { id: "d3-08", ask: "sig", key: -3, base: 63, mel: "1 1 1 2 3- 2-", by: 2, opts: ["flip", "ok", "still"] },
+  ] },
+  { id: "d4", name: "4단 표의 번역", jobs: [
+    { id: "d4-01", ask: "acc", key: 0, base: 60, mel: "5 #4 5", by: 5, moved: true },
+    { id: "d4-02", ask: "acc", key: 0, base: 60, mel: "5 #4 5", by: 7, moved: true },
+    { id: "d4-03", ask: "acc", key: 0, base: 60, mel: "6 b7 6", by: 2 },
+    { id: "d4-04", ask: "acc", key: 1, base: 67, mel: "2 #1 2", by: -2, moved: true },
+    { id: "d4-05", ask: "acc", key: -1, base: 65, mel: "6 b7 6", by: 2, moved: true },
+    { id: "d4-06", ask: "acc", key: 2, base: 62, mel: "5 #4 5", by: 1 },
+    { id: "d4-07", ask: "acc", key: -2, base: 70, mel: "5 #4 5", by: -3, moved: true },
+  ] },
+  { id: "d5", name: "5단 곡 안에서", jobs: [
+    { id: "d5-01", ask: "told", key: 0, base: 60, mel: TW, by: -2, which: ["turn", "move"] },
+    { id: "d5-02", ask: "turn", key: 0, base: 60, mel: "1 3 2 5", to: 1, base2: 67, mel2: "4 3 7, 1", do: "pick which", which: ["move", "turn"] },
+    { id: "d5-03", ask: "turn", key: 0, base: 60, mel: "1 2 3 5", to: -1, base2: 65, mel2: "4 3 7, 1", do: "pick" },
+    { id: "d5-04", ask: "told", key: -1, base: 65, mel: MA, by: 2, which: ["move", "turn"] },
+    { id: "d5-05", ask: "turn", key: 1, base: 55, mel: "1 3 2 5", to: 2, base2: 62, mel2: "4 3 7, 1", do: "pick which", which: ["turn", "move"] },
+    { id: "d5-06", ask: "turn", key: -1, base: 65, mel: "5 3 1 3", to: -2, base2: 70, mel2: "1 7, 4 3", do: "pick" },
+    { id: "d5-07", ask: "told", key: 1, base: 67, mel: OJ, by: -5, which: ["turn", "move"] },
+    { id: "d5-08", ask: "turn", key: -2, base: 58, mel: "1 3 2 5", to: -1, base2: 65, mel2: "4 3 7, 1", do: "pick which", which: ["move", "turn"] },
+  ] },
+  { id: "d6", name: "6단 가까운 조", jobs: [
+    { id: "d6-01", ask: "turn", key: 0, base: 60, mel: "1 3 2 5", to: 1, base2: 67, mel2: "4 3 7, 1", num: { of: 5, opts: N3 } },
+    { id: "d6-02", ask: "turn", key: 0, base: 60, mel: "1 2 3 5", to: -1, base2: 65, mel2: "4 3 7, 1", num: { of: 1, opts: ["ok", "same", "other"] } },
+    { id: "d6-03", ask: "turn", key: 1, base: 55, mel: "1 3 2 5", to: 2, base2: 62, mel2: "4 3 7, 1", num: { of: 5, opts: ["other", "ok", "same"] } },
+    { id: "d6-04", ask: "turn", key: -1, base: 65, mel: "5 3 1 3", to: -2, base2: 70, mel2: "1 7, 4 3", num: { of: 1, opts: N3 } },
+    { id: "d6-05", ask: "turn", key: 2, base: 62, mel: "1 3 2 5", to: 3, base2: 57, mel2: "4 3 7, 1", num: { of: 5, opts: ["ok", "other", "same"] } },
+    { id: "d6-06", ask: "turn", key: -2, base: 58, mel: "1 2 3 5", to: -3, base2: 63, mel2: "4 3 7, 1", num: { of: 1, opts: ["same", "ok", "other"] } },
+    { id: "d6-07", ask: "turn", key: -3, base: 63, mel: "1 3 2 5", to: -2, base2: 58, mel2: "4 3 7, 1", num: { of: 5, opts: N3 } },
+  ] },
+  { id: "d7", name: "7단 후렴의 키 올림", jobs: [
+    { id: "d7-01", ask: "lift", key: 0, base: 60, mel: "3 3 4 5", by: 1, which: ["move", "turn"] },
+    { id: "d7-02", ask: "lift", key: 0, base: 60, mel: "1 1 5 5", by: 2, which: ["turn", "move"] },
+    { id: "d7-03", ask: "lift", key: 1, base: 67, mel: "5, 1 3 2", by: 1, which: ["move", "turn"] },
+    { id: "d7-04", ask: "told", key: -1, base: 65, mel: "1 2 3 1", by: 2, which: ["move", "turn"] },
+    { id: "d7-05", ask: "lift", key: 2, base: 62, mel: "3 2 1-", by: 1, which: ["turn", "move"] },
+    { id: "d7-06", ask: "lift", key: -2, base: 58, mel: "5 3 1 3", by: 2, which: ["move", "turn"] },
+    { id: "d7-07", ask: "lift", key: -3, base: 63, mel: "1 1 5 5", by: 1, which: ["turn", "move"] },
+  ] },
+];
+
+// 발견 대본. 줄 번호는 0부터 센다. 여기서 만든 상태를 학습 기록에 반영하지 않는다.
+const Scenes = (() => {
+  const seeds = new Map(ROOMS.flatMap(room => room.jobs.map(seed => [seed.id, seed])));
+  const models = new Map();
+  const titles = ["같은 노래", "조의 이름", "칠 수 있는 자리", "음표와 조표", "올린 4번", "틀 밖의 음", "한 걸음", "한 칸과 한 걸음"];
+  const ids = titles.map((_, i) => "S" + (i + 1));
+  const countWords = ["영", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟"];
+  const ordinalWords = ["첫째", "둘째", "셋째", "넷째", "다섯째", "여섯째", "일곱째", "여덟째"];
+
+  function model(id, edit) {
+    if (!models.has(id)) {
+      const source = seeds.get(edit ? edit.from : id);
+      const seed = edit ? { ...source, ...edit.fields, id } : source;
+      models.set(id, buildModel(seed));
+    }
+    return models.get(id);
+  }
+
+  function at(M, fields = {}) {
+    return { ...F.start(M), ...fields };
+  }
+
+  // 채점 함수의 보기를 그대로 읽는다. 발견 장면은 확정 사건이나 점수를 발생시키지 않는다.
+  function solved(M, step, extras = {}) {
+    const st = at(M, { step, ...extras });
+    return { ...st, ...F.answer(M, st), phase: "ok" };
+  }
+
+  const keyFromShift = (M, s) => moveOf(M.k, s).k2;
+
+  function sameSong(i) {
+    const M = model("d0-01");
+    const s = [0, M.by, -M.by, 0][i];
+    const st = at(M, { s });
+    const lines = [
+      `이 가락을 번호로 읽으면 ${M.bars.map(roleText).join(" ")}예요.`,
+      `${Math.abs(s)}칸 올렸어요. 줄 옆의 이름은 바뀌었는데 막대의 번호는 그대로예요.`,
+      `이번에는 ${Math.abs(s)}칸 내렸어요. 번호는 또 그대로예요.`,
+      "번호가 같으면 같은 노래예요. 이렇게 통째로 옮기는 일이 조옮김이에요."
+    ];
+    return { M, st, text: lines[i] };
+  }
+
+  function tonic(i) {
+    const M = model("scene-S2", { from: "d1-03", fields: { opts: undefined } });
+    const s = [0, 1, M.by, M.by][i];
+    const st = at(M, { s });
+    const k = keyFromShift(M, s), name = noteName(scaleOf(k)[0]);
+    const lines = [
+      `1번 줄의 이름이 ${name}예요. 그래서 ${keyName(k)}예요.`,
+      `${s}칸 올리면 1번 줄의 이름이 ${name}. ${keyName(k)}예요.`,
+      `${s}칸 올리면 ${keyName(k)}. 틀이 가락을 따라왔어요.`,
+      "노래방의 키가 조예요. 1번 줄의 음이 으뜸음이에요."
+    ];
+    return { M, st, text: lines[i] };
+  }
+
+  function instrument(i) {
+    const M = model("d2-01");
+    const s = [0, ...M.valid][i];
+    const st = at(M, { s });
+    if (i === 0) st.cause = F.grade(M, st);
+    const missing = M.bars.find(bar => !onInst(M, bar.m));
+    const count = ["영", "하나", "둘", "셋", "넷"][M.valid.length] || String(M.valid.length);
+    const lines = [
+      `${keyName(M.k)}에서는 ${noteName(missing.n)}이 ${M.inst.name}에 없어요.`,
+      `${Math.abs(s)}칸 내리면 모든 음이 ${M.inst.name}에 있어요.`,
+      `${s}칸 올려도 돼요.`,
+      `${s}칸 올려도 돼요. 칠 수 있는 자리가 ${count}이에요.`
+    ];
+    return { M, st, text: lines[i] };
+  }
+
+  function signature(i) {
+    const M = model("d3-03"), p = M.picks[0];
+    const first = M.bars[p], stepped = M.cand.step[p], rigid = M.cand.rigid[p];
+    const delta = Math.abs(midiOf(stepped) - first.m);
+    const st = i === 0 ? at(M) : i === 1 ? solved(M, 0, { c: p }) : solved(M, 1);
+    const ordinal = ordinalWords[p];
+    const lines = [
+      `${M.by}칸 올리려고 음표를 ${countWords[Math.abs(M.lines)]} 줄씩 올렸어요.`,
+      `${ordinal} 음은 ${delta}칸만 올라갔어요. ${noteName(first.n)}에서 ${noteName(stepped)}는 ${countWords[delta]} 칸이니까요.`,
+      `조표를 ${sigText(M.k2)}로 바꾸면 그 음이 ${noteName(rigid)}이 돼요. 이제 모든 음이 ${M.by}칸 위예요.`,
+      "오선은 글자만 적어요. 반음은 조표가 맡아요."
+    ];
+    return { M, st, text: lines[i] };
+  }
+
+  function accidental(i) {
+    const M = i === 0 ? model("d4-02") : i === 1 ? model("d4-01") :
+      model("scene-S5", { from: "d4-01", fields: { by: 3 } });
+    const st = solved(M, 0);
+    const n = moveNotes(M.bars.map(bar => bar.n), M.k, st.s).notes[M.accAt];
+    const role = roleOf(M.k2, n);
+    const base = scaleOf(M.k2)[role.num - 1];
+    const lines = [
+      `${keyName(M.k2)}에서 올린 ${role.num}번은 ${noteName(n)}. ${ACC_WORD[M.accSign]}예요.`,
+      `${keyName(M.k2)}에서는 ${role.num}번 줄이 ${noteName(base)}이라서 올린 ${role.num}번은 ${noteName(n)}. ${ACC_WORD[M.accSign]}예요.`,
+      `${keyName(M.k2)}에서는 ${role.num}번 줄이 ${noteName(base)}. 올린 ${role.num}번은 ${noteName(n)}. 또 ${ACC_WORD[M.accSign]}예요.`,
+      "따라가는 것은 번호예요. 음표 하나에 붙이는 표가 임시표예요."
+    ];
+    return { M, st, text: lines[i] };
+  }
+
+  function outside(i) {
+    const M = model("d5-02");
+    const st = i === 0 ? at(M) : solved(M, i === 1 ? 0 : 1);
+    const lines = [
+      `${keyName(M.k)}의 틀을 끝까지 깔았어요.`,
+      `${countWords[M.pickAt + 1]} 번째 음 ${noteName(M.bars[M.pickAt].n)}은 틀 밖이에요.`,
+      `뒤쪽에 ${keyName(M.k2)}의 틀을 깔면 모든 음이 밝은 줄에 놓여요.`,
+      "곡 안에서 틀이 바뀌는 일이 조바꿈이에요. 노래 전체를 옮기는 조옮김과 달라요."
+    ];
+    return { M, st, text: lines[i] };
+  }
+
+  function fifth(i) {
+    const M = model("d6-01"), dir = M.k2 - M.k;
+    const kd = [M.k, M.k2, M.k2 + dir, M.k2][i];
+    const st = i === 3 ? solved(M, 2, { kd }) : at(M, { step: 1, kd });
+    const change = diffRows(M.k, M.k2);
+    const q = F.asked(M, M.steps[2]);
+    const lines = [
+      "뒤쪽 틀을 한 걸음씩 옮겨 볼게요.",
+      `${dir > 0 ? "♯" : "♭"} 쪽 한 걸음. 줄 하나만 바뀌었어요(${noteName(change.gone[0])} → ${noteName(change.came[0])}).`,
+      `한 걸음 더. 줄 하나가 또 바뀌었어요. 앞과는 ${countWords[diffRows(M.k, kd).came.length]} 줄이 달라요.`,
+      `한 걸음 떨어진 조가 가까운 조예요. ${q.name} 음은 ${q.was}번에서 ${q.now}번이 됐어요.`
+    ];
+    return { M, st, text: lines[i] };
+  }
+
+  function chorus(i) {
+    const M = model(i === 0 ? "d6-01" : "d7-01");
+    if (i === 0) {
+      const count = diffRows(M.k, M.k2).came.length;
+      return { M, st: at(M, { step: 1, kd: M.k2 }), text: `한 걸음 옮긴 틀은 줄 ${count === 1 ? "하나" : count}가 달라요.` };
+    }
+    const f = i === 1 ? 0 : M.by;
+    const st = i === 3 ? solved(M, 1, { f }) : at(M, { step: 1, f });
+    const different = diffRows(M.k, M.k2).came.length;
+    const lines = [
+      "",
+      `이번에는 후렴이 ${M.by}칸 올라간 노래예요.`,
+      `틀을 ${M.by}칸 밀었어요. 줄이 ${countWords[different]} 개나 달라요.`,
+      `높이로는 ${countWords[M.by]} 칸인데 틀로는 ${countWords[Math.abs(stepsOf(M.by))]} 걸음이에요. 곡 안에서 조가 바뀌었으니 조바꿈이에요.`
+    ];
+    return { M, st, text: lines[i] };
+  }
+
+  const scripts = [sameSong, tonic, instrument, signature, accidental, outside, fifth, chorus];
+  function get(id, line) {
+    const index = ids.indexOf(id);
+    if (index < 0 || !Number.isInteger(line) || line < 0 || line >= 4) {
+      throw new RangeError("발견 장면이나 문장 번호를 확인해 주세요.");
+    }
+    const { M, st, text } = scripts[index](line);
+    const V = F.view(M, st, false), title = titles[index];
+    V.tag = "발견"; V.card = title; V.msg = text;
+    V.main = line === 3 ? "마감 곡으로" : "다음";
+    return { M, st, V, text, title };
+  }
+  return { ids, get };
+})();
+
+// 방 차례와 결산은 순수 계산이다. 화면, 현재 App, 저장 장치를 읽지 않는다.
+const Session = (() => {
+  const families = Object.freeze(["거리", "음역", "악기", "조 읽기", "같은 가락", "조표", "임시표", "틀", "가르기"]);
+  const familyFromPrefix = {
+    by: "거리", band: "음역", inst: "악기", key: "조 읽기", same: "같은 가락",
+    sig: "조표", fix: "조표", acc: "임시표", pick: "틀", f: "틀", num: "틀", which: "가르기"
+  };
+  function family(code) {
+    if (typeof code !== "string" || code.endsWith(".none")) return null;
+    const prefix = code.split(".")[0];
+    return Object.hasOwn(familyFromPrefix, prefix) ? familyFromPrefix[prefix] : null;
+  }
+  function queue(room) {
+    const jobs = ROOMS[room].jobs.slice(0, -1).map(({ id }) => ({ kind: "job", id, again: false }));
+    return jobs.concat({ kind: "scene", id: "S" + (room + 1) });
+  }
+  function expand(items, marks, room) {
+    const jobs = ROOMS[room].jobs;
+    const closing = jobs[jobs.length - 1].id;
+    if (items.some(item => item.id === closing)) return items;
+    const repeats = jobs.slice(0, -1).filter(job => marks[job.id] === "◐")
+      .map(({ id }) => ({ kind: "job", id, again: true }));
+    return items.concat(repeats, { kind: "job", id: closing, again: false });
+  }
+  function finish(save, room, marks) {
+    const { id, jobs } = ROOMS[room];
+    if (!jobs.every(job => marks[job.id] === "●" || marks[job.id] === "◐")) return save;
+    const n = jobs.filter(job => marks[job.id] === "●").length;
+    const prev = save.rooms[id] || { stamp: false, best: 0, plays: 0 };
+    const record = { done: true, stamp: prev.stamp || n >= Math.ceil(jobs.length * .8), best: Math.max(prev.best, n), plays: prev.plays + 1 };
+    return { ...save, rooms: { ...save.rooms, [id]: record }, resume: null };
+  }
+  function cardsFor(model, state) {
+    // 비교한 가락은 s를 직접 바꾸지 않는다. 음역·악기 문제는 학생이 고른 s가 답이다.
+    const distance = model.ask === "same" ? model.by : state.s;
+    const destination = model.k2 ?? moveOf(model.k, distance).k2;
+    return Array.from(new Set([model.k, destination])).filter(k => Number.isInteger(k) && Math.abs(k) <= 5);
+  }
+  let firstJobs;
+  function firstJob(k) {
+    if (!firstJobs) {
+      const table = new Map();
+      for (const room of ROOMS) for (const seed of room.jobs) {
+        const model = buildModel(seed);
+        for (const s of model.valid.length ? model.valid : [model.s0]) {
+          for (const key of cardsFor(model, { s })) if (!table.has(key)) table.set(key, seed.id);
+        }
+      }
+      firstJobs = table;
+    }
+    return firstJobs.get(k) || null;
+  }
+  return Object.freeze({ queue, expand, finish, cardsFor, firstJob, family, families });
+})();
+
+// localStorage 접근이 막히면 지금 판의 직렬화된 사본으로 계속한다.
+const Store = (() => {
+  const primary = "kmn_save_v1", backup = "kmn_save_backup";
+  let canPersist = true;
+  let memory = null;
+  function fresh() {
+    return {
+      version: 1, rooms: {}, cards: [], scenes: [], causes: {}, resume: null,
+      settings: { sound: true, slow: false, help: true }, seen: { howto: false }
+    };
+  }
+  function parse(raw) {
+    try { return JSON.parse(raw); } catch { return null; }
+  }
+  const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  const boolean = value => typeof value === "boolean";
+  const count = value => Number.isSafeInteger(value) && value >= 0;
+  const uniqueList = (values, test) => Array.isArray(values) && values.every(test) && new Set(values).size === values.length;
+  const cardList = values => uniqueList(values, k => Number.isInteger(k) && Math.abs(k) <= 5);
+  const causeCounts = values => object(values) && Object.entries(values).every(([key, n]) => Session.families.includes(key) && count(n));
+  const validMark = mark => mark === "●" || mark === "◐";
+
+  function validResume(r) {
+    if (r === null) return true;
+    if (!object(r) || !count(r.room) || r.room >= ROOMS.length || !Array.isArray(r.queue) ||
+        !count(r.at) || r.at >= r.queue.length || !object(r.marks)) return false;
+    const validIds = ROOMS[r.room].jobs.map(job => job.id);
+    if (!Object.entries(r.marks).every(([id, mark]) => validIds.includes(id) && validMark(mark))) return false;
+    if (r.newCards !== undefined && !cardList(r.newCards)) return false;
+    if (r.runCauses !== undefined && !causeCounts(r.runCauses)) return false;
+    const first = Session.queue(r.room);
+    const expected = r.queue.length === first.length ? first : Session.expand(first, r.marks, r.room);
+    return r.queue.length === expected.length && expected.every((entry, i) => {
+      const actual = r.queue[i];
+      return object(actual) && actual.kind === entry.kind && actual.id === entry.id &&
+        (entry.kind === "scene" || actual.again === entry.again);
+    });
+  }
+  function valid(save) {
+    if (!object(save) || save.version !== 1 || !object(save.rooms) || !object(save.settings) || !object(save.seen)) return false;
+    const roomsOk = Object.entries(save.rooms).every(([id, entry]) => {
+      const room = ROOMS.find(r => r.id === id);
+      return room && object(entry) && boolean(entry.done) && boolean(entry.stamp) &&
+        count(entry.best) && entry.best <= room.jobs.length && count(entry.plays);
+    });
+    return roomsOk && cardList(save.cards) && uniqueList(save.scenes, id => typeof id === "string" && /^S[1-8]$/.test(id)) &&
+      causeCounts(save.causes) && validResume(save.resume) && boolean(save.seen.howto) &&
+      ["sound", "slow", "help"].every(key => boolean(save.settings[key]));
+  }
+  function load() {
+    if (canPersist) {
+      try {
+        const raw = localStorage.getItem(primary);
+        const value = parse(raw);
+        if (valid(value)) memory = raw;
+        else if (object(value) && Object.hasOwn(value, "version") && value.version !== 1) {
+          memory = null;
+          localStorage.setItem(backup, raw);
+          localStorage.removeItem(primary);
+        } else {
+          const previous = localStorage.getItem(backup);
+          memory = valid(parse(previous)) ? previous : null;
+        }
+      } catch { canPersist = false; }
+    }
+    return memory === null ? fresh() : parse(memory);
+  }
+  function write(save) {
+    try {
+      if (!valid(save)) return save;
+      const encoded = JSON.stringify(save);
+      memory = encoded;
+      if (canPersist) {
+        const previous = localStorage.getItem(primary);
+        const decoded = parse(previous);
+        // 손상된 본문을 정상 백업 위에 쓰지 않는다. 새 버전의 원본도 보존한다.
+        if (valid(decoded) || (object(decoded) && Object.hasOwn(decoded, "version") && decoded.version !== 1)) {
+          localStorage.setItem(backup, previous);
+        }
+        localStorage.setItem(primary, encoded);
+      }
+    } catch { canPersist = false; }
+    return save;
+  }
+  function clear() {
+    memory = null;
+    // 한 키의 삭제 실패가 다른 키의 삭제까지 막지 않게 한다.
+    for (const key of [backup, primary]) {
+      try { localStorage.removeItem(key); } catch { canPersist = false; }
+    }
+    return fresh();
+  }
+  return Object.freeze({ fresh, load, write, clear, available: () => canPersist });
+})();
+
+// Product state. The theory fixtures also use the two original spike sets.
+const SETS = [SPIKE, SPIKE2].concat(ROOMS);
+const ALL = SETS.map((set) => set.jobs.map(buildModel));
+const RoomModels = ALL.slice(2);
+const saved = Store.load();
+const App = {
+  screen: "title", room: 0, queue: [], at: 0, st: null, marks: {},
+  sceneAt: 0, sceneId: null, sceneReplay: false,
+  free: null, save: saved, sound: "none", muted: !saved.settings.sound,
+  tests: [], result: null, newCards: [], runCauses: {}, devModel: null,
+  howtoAt: 0, returnScreen: "map", confirmReset: false
+};
+const currentItem = () => App.queue[App.at];
+const cur = () => App.devModel || RoomModels[App.room].find((m) => m.id === currentItem()?.id);
+function setState(patch) {
+  Object.assign(App, patch);
+  render();
+}
+
+// ═══ 5. VIEW ═══ 틀은 한 번만 만든다. 층마다 마지막으로 그린 내용을 기억하고 바뀐 층만 다시 그린다.
+const $ = (id) => document.getElementById(id);
+const HEAD = 22, GUT = 42, PAD = 4;
+const GUT_SR = 8, SGAP = 6;                                             // 오선 방식의 오른쪽 여백, 오선 창과 격자의 사이
+const G = { w: 0, h: 0, x0: 0, y0: 0, cw: 0, rh: 0, gw: 0, cols: 0, rows: 0, staff: false, g: 0, sy: 0, sh: 0, yt: 0 };   // 무대의 치수(px)
+const seen = {};
+const put = (id, html) => { if (seen[id] !== html) { seen[id] = html; $(id).innerHTML = html; } };
+const say = (id, text) => { if (seen[id] !== text) { seen[id] = text; $(id).textContent = text; } };
+const r1 = (v) => Math.round(v * 10) / 10;
+const tx = (x, y, cls, anchor, s) => '<text x="' + r1(x) + '" y="' + r1(y) + '" class="' + cls + '" text-anchor="' + anchor + '" dominant-baseline="central">' + s + "</text>";
+// 오선 방식이면 위에 오선 창을 두고 그 아래에 격자를 둔다. g는 오선의 줄 간격, 오선 창의 높이는 9.2g + 4
+function measure(M) {
+  const box = $("stage-wrap").getBoundingClientRect(), w = Math.floor(box.width), h = Math.floor(box.height);
+  const g = M.staff ? (h >= 420 ? 12 : 10) : 0, sh = M.staff ? Math.round(9.2 * g) + 4 : 0, top = M.staff ? sh + SGAP : 0;
+  const rh = Math.max(12, Math.min(24, Math.floor((h - top - HEAD - PAD) / M.rows)));
+  const gl = M.staff ? Math.round((App.screen === "free" ? 8.4 : 7.6) * g) : GUT, gr = M.staff && !(App.screen === "free" && App.free?.back) ? GUT_SR : GUT;                                           // 오선 방식의 왼쪽은 음자리표와 조표 다섯 개의 폭
+  const cw = Math.min(46, (w - gl - gr - 2 * PAD) / M.cols), gw = cw * M.cols;
+  const sy = Math.max(0, Math.floor((h - PAD - top - HEAD - rh * M.rows) / 2));
+  Object.assign(G, { w, h, rh, cw, gw, cols: M.cols, rows: M.rows, staff: M.staff, g, sh, sy, yt: sy + 2 + Math.round(2.6 * g), x0: PAD + gl + Math.round((w - 2 * PAD - gl - gr - gw) / 2), y0: sy + top + HEAD });
+  const svg = $("stage"), c = $("clip-r");
+  svg.setAttribute("width", w); svg.setAttribute("height", h); svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+  c.setAttribute("x", G.x0); c.setAttribute("y", G.y0); c.setAttribute("width", r1(gw)); c.setAttribute("height", rh * M.rows);
+}
+// 층을 줄 수만큼 민다. 가락과 틀이 통째로 움직이는 것이 보여야 한다. 장면이 바뀔 때는 움직임 없이 놓는다
+function slide(id, rowsUp, instant) {
+  const el = $(id), t = "translateY(" + -rowsUp * G.rh + "px)";
+  if (seen["t-" + id] === t) return;
+  seen["t-" + id] = t;
+  if (instant) { el.style.transition = "none"; el.style.transform = t; void el.getBoundingClientRect(); el.style.transition = ""; } else el.style.transform = t;
+}
+// 오선의 그림. 좌표의 단위는 줄 간격 하나다. 음자리표는 둘째 줄(G)을 감는다
+// Filled treble clef, positioned around the G4 line in staff units.
+const CLEF = "M-.13-1.52C-.25-2.23-.37-3.62.29-4.18C.66-4.49.83-3.97.72-3.43C.58-2.63.1-2.03-.11-1.79L-.16-1.99C.24-2.55.57-2.99.63-3.48C.68-3.87.53-3.88.37-3.72C-.03-3.27-.1-2.61-.03-2.03Z M.36-2.43C.03-1.97-1.06-1.41-1.08-.34C-1.1.4-.62.99.09 1.04C.83 1.12 1.27.64 1.17-.01C1.1-.56.57-.93.04-.82C-.52-.73-.82-.21-.61.23C-.46.55-.24.7-.03.68C-.34.49-.45.2-.33-.05C-.16-.42.26-.53.57-.37C.95-.15.99.32.8.6C.53.98-.12.96-.5.67C-.85.4-.91.01-.72-.41C-.57-.75-.2-1.1.04-1.45C.16-1.64.33-1.96.36-2.43Z M-.18-2.65C-.17-1.53 0-.65.17.34L.38 1.71C.49 2.42-.26 2.5-.48 2.13C-.29 2.19-.15 2.03-.21 1.86C-.28 1.6-.67 1.6-.73 1.91C-.87 2.65.65 2.85.53 1.7L.16-.52C.01-1.36-.08-2.15-.08-2.65Z";
+const FLAT = '<path class="s-thin" d="M-0.22 -1.75V0.5"/><path class="s-bowl" d="M-0.22 -0.3C0.1 -0.7 0.55 -0.45 0.3 0.02C0.15 0.25 -0.05 0.4 -0.22 0.5"/>';
+const GLYPH = {
+  "1": '<path class="s-thin" d="M-0.17 -1.2V1.4M0.17 -1.4V1.2"/><path d="M-0.42 -0.3L0.42 -0.6V-0.32L-0.42 -0.02ZM-0.42 0.42L0.42 0.12V0.4L-0.42 0.7Z"/>',
+  "0": '<path class="s-thin" d="M-0.2 -1.4V0.52M0.2 -0.52V1.4"/><path d="M-0.2 -0.48L0.2 -0.62V-0.36L-0.2 -0.22ZM-0.2 0.36L0.2 0.22V0.48L-0.2 0.62Z"/>',
+  "-1": FLAT,
+  "2": '<path class="s-bowl" d="M-0.3 -0.3L0.3 0.3M-0.3 0.3L0.3 -0.3"/>',
+  "-2": '<g transform="translate(-0.3 0)">' + FLAT + '</g><g transform="translate(0.35 0)">' + FLAT + "</g>",
+};
+function drawStaff(V) {
+  const S = V.staff;
+  if (!S) { put("l-staff", ""); return; }
+  const g = G.g, x1 = G.w - PAD, yOf = (pos) => G.yt + 4 * g - (pos * g) / 2, sx = PAD + 3.2 * g;
+  const at = (x, y) => ' transform="translate(' + r1(x) + " " + r1(y) + ") scale(" + g + ')"';
+  let h = '<rect x="' + PAD + '" y="' + G.sy + '" width="' + (G.w - 2 * PAD) + '" height="' + G.sh + '" rx="6" class="s-paper"/>';
+  if (S.cursor !== null) { const n = S.notes[S.cursor]; h += '<rect x="' + r1(G.x0 + n.col * G.cw + 1) + '" y="' + (G.sy + 2) + '" width="' + r1(n.len * G.cw - 2) + '" height="' + (G.sh - 4) + '" rx="3" class="s-cur"/>'; }
+  for (let i = 0; i < 5; i++) h += '<line x1="' + (PAD + 4) + '" x2="' + (x1 - 4) + '" y1="' + (G.yt + i * g) + '" y2="' + (G.yt + i * g) + '" class="s-line"/>';
+  h += "<g" + at(PAD + 1.7 * g, yOf(2)) + ' class="s-clef"><path d="' + CLEF + '"/></g>';
+  if (S.sig === null) h += '<rect x="' + r1(sx) + '" y="' + r1(G.yt - 0.6 * g) + '" width="' + r1(4 * g) + '" height="' + r1(5.2 * g) + '" rx="3" class="s-box s-sigbox"/>' + tx(sx + 2 * g, G.yt + 2 * g, "s-boxt", "middle", "조표");
+  else sigPos(S.sig).forEach((x, i) => { h += "<g" + at(sx + (i + 0.5) * 0.8 * g, yOf(x.pos)) + ' class="s-ink s-sig">' + GLYPH[x.a] + "</g>"; });
+  S.notes.forEach((n) => {
+    const x = G.x0 + (n.col + 0.5) * G.cw, y = yOf(n.pos), upStem = n.pos < 4;                                              // 가운뎃줄부터는 기둥을 아래로
+    n.led.forEach((p) => { h += '<line x1="' + r1(x - 0.95 * g) + '" x2="' + r1(x + 0.95 * g) + '" y1="' + yOf(p) + '" y2="' + yOf(p) + '" class="s-led"/>'; });
+    h += "<g" + at(x, y) + ' class="s-note' + (n.len > 1 ? " is-half" : "") + (n.mark ? " is-mark" : "") + '"><line x1="' + (upStem ? 0.56 : -0.56) + '" x2="' + (upStem ? 0.56 : -0.56) + '" y1="' + (upStem ? -0.15 : 0.15) + '" y2="' + (upStem ? -3.5 : 3.5) + '"/><ellipse rx="0.62" ry="0.43" transform="rotate(-20)"/></g>';
+    if (n.sign === "box") h += '<rect x="' + r1(x - 2 * g) + '" y="' + r1(y - 0.7 * g) + '" width="' + r1(0.9 * g) + '" height="' + r1(1.4 * g) + '" rx="2" class="s-box s-acc"/>';
+    else if (n.sign !== null) h += "<g" + at(x - 1.55 * g, y) + ' class="s-ink s-acc' + (n.mark ? " is-mark" : "") + '">' + GLYPH[n.sign] + "</g>";
+    if (n.mark) h += '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + r1(0.95 * g) + '" class="s-ring"/>';
+  });
+  put("l-staff", h);
+}
+function drawStage(V, instant) {
+  const H = G.rh * G.rows, x1 = G.x0 + G.gw, yOf = (m) => G.y0 + (V.hi - m) * G.rh, hy = G.y0 - HEAD / 2;
+  let bg = '<rect x="' + G.x0 + '" y="' + G.y0 + '" width="' + r1(G.gw) + '" height="' + H + '" class="p-unlit"/>';
+  for (let i = 0; i <= G.rows; i++) bg += '<line x1="' + G.x0 + '" x2="' + r1(x1) + '" y1="' + (G.y0 + i * G.rh) + '" y2="' + (G.y0 + i * G.rh) + '" class="p-hair"/>';
+  put("l-bg", bg);
+  [0, 1].forEach((j) => {
+    const fr = V.frames[j];
+    let h = "";
+    if (fr) {
+      const fx = G.x0 + fr.c0 * G.cw, fw = (fr.c1 - fr.c0) * G.cw;
+      for (let m = V.lo - 12; m <= V.hi + 12; m++) {
+        const d = degOfPc(fr.k, m);
+        if (d < 0) continue;
+        h += '<rect x="' + r1(fx) + '" y="' + (yOf(m) + 1) + '" width="' + r1(fw) + '" height="' + (G.rh - 1) + '" class="p-lit' + (d === 0 ? " is-tonic" : "") + '"/>';
+        if (d === 0) h += '<rect x="' + r1(fr.edge === "L" ? fx : fx + fw - 4) + '" y="' + (yOf(m) + 1) + '" width="4" height="' + (G.rh - 1) + '" class="p-ton"/>';
+      }
+    }
+    put("l-fr" + j, h);
+    slide("l-fr" + j, fr ? fr.shift : 0, instant);
+  });
+  let gut = "";
+  V.gutL.forEach((g) => { const y = yOf(g.m) + G.rh / 2; gut += tx(G.x0 - 20, y, "p-name", "end", g.name) + (g.num ? tx(G.x0 - 7, y, "p-num" + (g.tonic ? " is-tonic" : ""), "end", g.num) : ""); });
+  V.gutR.forEach((g) => { const y = yOf(g.m) + G.rh / 2; gut += (g.num ? tx(x1 + 7, y, "p-num" + (g.tonic ? " is-tonic" : ""), "start", g.num) : "") + tx(x1 + 20, y, "p-name", "start", g.name); });
+  put("l-gut", gut);
+  let deco = "";
+  if (V.head) deco += tx(G.x0 + G.gw / 2, hy, "p-head", "middle", V.head);
+  if (V.headL) deco += tx(G.x0 + (V.divider * G.cw) / 2, hy, "p-head", "middle", V.headL);
+  if (V.headR) deco += tx(G.x0 + ((V.divider + V.cols) * G.cw) / 2, hy, "p-head", "middle", V.headR);
+  if (V.band) { const y = yOf(V.band[1]), bh = (V.band[1] - V.band[0] + 1) * G.rh; deco += '<rect x="' + (G.x0 + 1) + '" y="' + y + '" width="' + r1(G.gw - 2) + '" height="' + bh + '" class="p-band"/>' + tx(x1 + 8, y + bh / 2, "p-side", "start", "음역"); }
+  if (V.pegs) { V.pegs.forEach((m) => { deco += '<rect x="' + r1(x1 + 6) + '" y="' + (yOf(m) + 3) + '" width="14" height="' + (G.rh - 5) + '" rx="2" class="p-peg"/>'; }); deco += tx(G.w - 4, hy, "p-side", "end", V.pegName); }
+  if (V.divider !== null) { const x = r1(G.x0 + V.divider * G.cw); deco += '<line x1="' + x + '" x2="' + x + '" y1="' + (G.y0 - HEAD + 2) + '" y2="' + (G.y0 + H) + '" class="p-div"/>'; }
+  put("l-deco", deco);
+  let gh = "";
+  V.ghosts.forEach((g) => { gh += '<rect x="' + r1(G.x0 + g.col * G.cw + 2.5) + '" y="' + (yOf(g.m) + 3) + '" width="' + r1(g.len * G.cw - 5) + '" height="' + (G.rh - 5) + '" rx="4" class="p-ghost"/>'; });
+  put("l-ghost", gh);
+  let bars = "";
+  V.bars.forEach((b) => {
+    const x = G.x0 + b.col * G.cw + 1.5, w = b.len * G.cw - 3, y = yOf(b.m) + 2;
+    bars += '<g class="p-bar' + (b.mark ? " is-mark" : "") + (b.ring ? " is-ring" : "") + '"><rect x="' + r1(x) + '" y="' + y + '" width="' + r1(w) + '" height="' + (G.rh - 3) + '" rx="4"/>' + (b.label ? tx(x + w / 2, y + (G.rh - 3) / 2 + 0.5, "p-lab", "middle", b.label) : "") + "</g>";
+  });
+  put("l-bars", bars);
+  slide("l-bars", V.barShift, instant);
+  let over = "";
+  if (V.cursor !== null) { const b = V.bars[V.cursor], x = G.x0 + b.col * G.cw, w = b.len * G.cw; over += '<rect x="' + r1(x + 1) + '" y="' + (G.y0 + 1) + '" width="' + r1(w - 2) + '" height="' + (H - 2) + '" rx="3" class="p-cur"/><rect x="' + r1(x + 1) + '" y="' + (G.y0 - 4) + '" width="' + r1(w - 2) + '" height="4" rx="2" class="p-curtip"/>'; }   // 고른 자리의 머리. 머리글 아래에 둔다
+  put("l-over", over);
+}
+
+// Public strings use the same information mask as the visual stage.
+function spoken(text) {
+  return String(text).replace(/♯([1-7])/g, "올린 $1번").replace(/♭([1-7])/g, "내린 $1번")
+    .replace(/♯/g, " 올림표").replace(/♭/g, " 내림표").replace(/♮/g, " 제자리표")
+    .replace(/●/g, " 한 번에 ").replace(/◐/g, " 도움 받음 ").replace(/○/g, " 아직 ");
+}
+function productView(M, st) {
+  const V = F.view(M, st, false);
+  const item = currentItem();
+  const index = ROOMS[App.room].jobs.findIndex((job) => job.id === M.id);
+  if (!App.devModel && !item?.again && index >= 0 && index < 2 && App.save.settings.help &&
+      st.phase === "play" && ["shift", "frame5", "frame1"].includes(M.steps[st.step].kind)) {
+    const kind = M.steps[st.step].kind;
+    V.bars = V.bars.map((bar, i) => {
+      const pitch = bar.m + V.barShift;
+      const outside = kind === "shift"
+        ? (M.band && (pitch < M.band[0] || pitch > M.band[1])) || (M.inst && !onInst(M, pitch))
+        : M.bars[i].seg === 1 && !inFrame(kind === "frame5" ? st.kd : M.k, pitch - (kind === "frame1" ? st.f : 0));
+      return { ...bar, mark: bar.mark || !!outside };
+    });
+  }
+  if (F.done(M, st)) V.main = App.devModel ? "검사 목록" :
+    App.at === App.queue.length - 1 ? "방 마감" : "다음 곡";
+  return V;
+}
+function render() {
+  document.body.dataset.screen = App.screen;
+  const active = ["room", "scene"].includes(App.screen) || (App.screen === "free" && App.free?.started);
+  $("app").hidden = !active;
+  $("screen-view").hidden = active;
+  if (!active) {
+    if (App.screen === "free") renderFreeSetup(); else renderScreens();
+    return;
+  }
+  let M, V;
+  if (App.screen === "scene") {
+    const scene = Scenes.get(App.sceneId, App.sceneAt);
+    M = scene.M; V = scene.V;
+    V.main = App.sceneAt === 3 ? (App.sceneReplay ? "기록으로" : "마감 곡으로") : "다음";
+    V.ops = { kind: "two", a: "앞 문장", b: "" };
+  } else if (App.screen === "free") ({ M, V } = freeView());
+  else { M = cur(); V = productView(M, App.st); }
+  const box = $("stage-wrap").getBoundingClientRect();
+  if (Math.floor(box.width) !== G.w || Math.floor(box.height) !== G.h || M.cols !== G.cols ||
+      M.rows !== G.rows || M.staff !== G.staff || G.free !== (App.screen === "free") || G.freeBack !== !!App.free?.back) {
+    measure(M); G.free = App.screen === "free"; G.freeBack = !!App.free?.back;
+  }
+  const scene = App.screen + ":" + M.id + ":" + (App.screen === "scene" ? App.sceneId : App.st?.step) + ":" + G.w + "x" + G.h;
+  drawStaff(V); drawStage(V, seen.scene !== scene); seen.scene = scene;
+  if (App.screen === "room") {
+    say("hud-prog", App.devModel ? "미리보기" : (ROOMS[App.room].jobs.findIndex((j) => j.id === M.id) + 1) + "/" + ROOMS[App.room].jobs.length);
+    say("hud-rec", App.devModel ? "" : ROOMS[App.room].jobs.map((j) => App.marks[j.id] || "○").join(""));
+  } else {
+    say("hud-prog", App.screen === "scene" ? "발견 " + (App.sceneAt + 1) + "/4" : "자유 화면");
+    say("hud-rec", "");
+  }
+  $("hud-rec").setAttribute("aria-label", spoken($("hud-rec").textContent));
+  say("hud-test", App.screen === "free" ? "선택" : App.sceneReplay ? "기록" : "나가기");
+  say("snd", App.sound !== "on" ? "소리 켜기" : App.muted ? "소리 꺼짐" : "소리 켜짐");
+  say("tag", V.tag); say("ask-t", V.card); say("msg", V.msg); say("main", V.main);
+  const two = V.ops.kind === "two";
+  ["op-a", "op-b"].forEach((id, i) => {
+    $(id).hidden = !two || (App.screen === "scene" && i === 1);
+    if (two) { say(id, i ? V.ops.b : V.ops.a); $(id).setAttribute("aria-label", spoken(i ? V.ops.b : V.ops.a)); }
+  });
+  $("op-a").disabled = App.screen === "scene" && App.sceneAt === 0;
+  [0, 1, 2].forEach((i) => {
+    const button = $("opt-" + i), option = two ? null : V.ops.opts[i];
+    button.hidden = !option;
+    if (option) {
+      say("opt-" + i, option.label); button.classList.toggle("is-on", option.on);
+      button.setAttribute("aria-pressed", String(option.on)); button.setAttribute("aria-label", spoken(option.label));
+    }
+  });
+  if (App.screen === "free" && App.free.back) {
+    for (const [i, label] of ["♭ 한 걸음", "♯ 한 걸음"].entries()) {
+      $("opt-" + i).hidden = false; say("opt-" + i, label); $("opt-" + i).setAttribute("aria-label", spoken(label));
+    }
+  }
+  $("panel").hidden = true;
+  // Relative rows are visible spatial evidence, including when names and roles are hidden.
+  const rowDescription = (bars, shift, original) => bars.map((bar, i) => {
+    const pitch = bar.m + shift;
+    const frame = V.frames.find((f) => bar.col >= f.c0 && bar.col < f.c1);
+    const brightness = frame ? (inFrame(frame.k, pitch - frame.shift) ? " 밝은 줄" : " 어두운 줄") : "";
+    return (i + 1) + "번째 " + (bar.label ? bar.label + ", " : "") +
+      "아래에서 " + (pitch - V.lo + 1) + "줄" + (original ? "" : brightness);
+  }).join(". ");
+  const description = [V.head || [V.headL, V.headR].join(" "),
+    "한 줄은 반음이에요",
+    V.ghosts.length ? "점선 원래 가락. " + rowDescription(V.ghosts, 0, true) : "",
+    V.bars.length ? "지금 가락. " + rowDescription(V.bars, V.barShift, false) : "",
+    V.msg].filter(Boolean).join(". ");
+  say("stage-desc", spoken(description));
+}
+
+// SCREENS — 판 사이의 화면과 노래방 그림. 게임 상태는 입력 담당자가 변경한다.
+const Lobby = (() => {
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const svg = (viewBox, content, cls = "") =>
+    '<svg aria-hidden="true" focusable="false" class="' + cls + '" viewBox="' + viewBox + '" xmlns="http://www.w3.org/2000/svg">' + content + '</svg>';
+  const glyphs = {
+    sound:'<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/>',
+    muted:'<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="m16 9 6 6m0-6-6 6"/>',
+    door:'<path d="M4 21h16M6 21V4h12v17M9 5l6 2v13l-6-1z"/>',
+    arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
+    back:'<path d="M20 12H5m6-6-6 6 6 6"/>',
+    book:'<path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"/>',
+    sliders:'<path d="M5 4v16m7-16v16m7-16v16"/><path stroke-width="4.5" d="M5 9v2m7 2v2m7-9v2"/>',
+    free:'<path d="M3 5h18v14H3zM8 6v13m4-13v13m5-13v13"/><path stroke-width="2.7" d="M7 6v5m4-5v5m5-5v5"/>',
+    lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+    tick:'<path d="m4 12 5 5L20 6"/>',
+    stars:'<path d="m12 2 2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/>',
+    mic:'<rect x="8.7" y="3" width="6.6" height="12" rx="3.3"/><path d="M5.5 10a6.5 6.5 0 0 0 13 0M12 17v4m-3 0h6"/>'
+  };
+  function icon(name) {
+    return svg("0 0 24 24", '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + glyphs[name] + '</g>', "km-icon");
+  }
+  function button(label, action, cls = "", ico = "", extra = "") {
+    return '<button type="button" class="km-button ' + cls + '" data-action="' + action + '" ' + extra + '>' + (ico ? icon(ico) : "") + '<span>' + esc(label) + '</span></button>';
+  }
+  const back = () => button("방 지도","map","km-back","back");
+  const heading = (name, trailing = "") => '<header class="km-bar"><h1>' + esc(name) + '</h1>' + trailing + '</header>';
+  function frame(content, cls = "") {
+    return '<div class="km-page ' + cls + '">' + content + '</div>';
+  }
+  const tones = ["#9ce3c1","#ffcd88","#c9b5f6","#94d5ef","#f4a9af","#a6dfd6","#e7bce2","#e9cf84"];
+  // 스크린 인쇄물처럼 보이는 벡터 무대. 글자와 조작 단추는 HTML에 놓는다.
+  function stageArt() {
+    const stars = [[26,23,3],[63,42,2],[98,17,1.6],[215,18,2.8],[267,49,2],[289,16,3],[231,84,2]];
+    let lit = stars.map(([x,y,r]) => '<path d="M'+(x-r*2)+' '+y+'h'+(r*4)+'m-'+(r*2)+' -'+(r*2)+'v'+(r*4)+'"/>').join("");
+    const tiles = Array.from({length:10}, (_, i) => '<path d="M'+(i*35-2)+' 158l'+((i-4.4)*9)+' 24"/>').join("");
+    const grill = Array.from({length:6}, (_, i) => '<path d="M83 '+(37+i*5)+'q18 '+(7-i*1.6)+' 32 0"/>').join("");
+    return svg("0 0 310 178",`
+      <defs>
+        <linearGradient id="km-art-sky" x2=".16" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#212139"/><stop offset="1" stop-color="#2e304a"/></linearGradient>
+        <linearGradient id="km-art-light" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#c1aafa" stop-opacity=".05"/><stop offset="1" stop-color="#b1a6f0" stop-opacity=".26"/></linearGradient>
+        <pattern id="km-art-dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".8" r=".55" fill="#e0daf2" opacity=".32"/></pattern>
+      </defs>
+      <rect width="310" height="178" fill="url(#km-art-sky)"/>
+      <path d="M23 0h32l100 154H50zM241 0h30l-49 155H108z" fill="url(#km-art-light)"/>
+      <g stroke="#686781" stroke-width=".8" fill="none"><path d="M0 156h310M0 163h310M0 174h310"/>${tiles}</g>
+      <g stroke="#c6bcdd" stroke-width=".9" fill="none">${lit}</g>
+      <g transform="translate(167 40) rotate(-7 51 42)">
+        <rect x="1" y="8" width="105" height="77" rx="8" fill="#161824" stroke="#81819e" stroke-width="1.5"/>
+        <rect width="105" height="76" rx="8" fill="#9993b5" stroke="#252438" stroke-width="2"/>
+        <rect x="7" y="6" width="91" height="57" rx="5" fill="#292b3b" stroke="#323243" stroke-width="2"/>
+        <g stroke="#6c7387" stroke-width=".7"><path d="M12 20h81m-81 8h81m-81 8h81m-81 8h81m-81 8h81"/></g>
+        <g stroke="#a2e5b9" stroke-width="4" stroke-linecap="round"><path d="M15 45h10m3-9h8m3 0h8m4-12h11m3 5h8m4-11h11"/></g>
+        <path d="M12 51h9m3 0h8" stroke="#6d928a" stroke-width="2"/>
+        <g fill="#464659"><circle cx="83" cy="69" r="2"/><circle cx="91" cy="69" r="2"/><path d="M10 68h30v2H10z"/></g>
+      </g>
+      <ellipse cx="114" cy="155.5" rx="50" ry="5" fill="#171a25" opacity=".7"/>
+      <path d="M97 147q-9 24 11 23c20-1 12-22 36-22 13 0 18 7 39 4" fill="none" stroke="#13151d" stroke-width="4"/>
+      <g transform="rotate(27 103 89)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M93 72h22l-5 74q-5 9-12 1z" fill="#9bd8bd" stroke="#20212b" stroke-width="2.5"/>
+        <path d="m97 78 3 61" stroke="#d6f5da" stroke-width="3"/><path d="M109 79l-3 64" stroke="#578c7d" stroke-width="4"/>
+        <path d="M100 145h10v6h-10z" fill="#d4cbdc" stroke="#252536" stroke-width="2"/>
+        <rect x="101" y="92" width="5" height="11" rx="2" fill="#354649" stroke="none"/>
+        <rect x="82" y="24" width="43" height="52" rx="20" fill="#ddd2e5" stroke="#242536" stroke-width="2.5"/>
+        <rect x="85" y="27" width="37" height="44" rx="17" fill="url(#km-art-dots)"/>
+        <g stroke="#5d5b77" stroke-width="1.6">${grill}</g>
+        <path d="M86 65q17 8 34 0l-4 8q-14 7-26 0z" fill="#777693" stroke="#323348" stroke-width="1.6"/>
+        <path d="M93 33q7-6 13-6" stroke="#f4edf1" stroke-width="3"/>
+      </g>
+      <g fill="none" stroke="#f0cd8b" stroke-width="1.5"><path d="m58 61 5-1m-5-6 7 2m72 29 7-3m-6 9 4 1"/></g>
+    `, "km-stage-art");
+  }
+  function doorArt(i) {
+    const frames = [
+      '<path d="M8 44V14Q22 0 36 14v30"/>','<path d="M8 44V10h28v34"/>','<path d="M7 44V15l15-8 15 8v29"/>',
+      '<path d="M8 44V18a14 14 0 0 1 28 0v26"/>','<path d="M7 44V11l5-4h20l5 4v33"/>','<path d="M8 44V13l7-6h14l7 6v31"/>',
+      '<path d="M8 44V14q6-8 14-8t14 8v30"/>','<path d="M8 44V12l14-8 14 8v32"/>'
+    ];
+    const windows = ['<circle cx="22" cy="22" r="5"/>','<path d="M16 17h12v8H16z"/>','<path d="m22 15 7 6-7 6-7-6z"/>','<path d="M16 26v-6a6 6 0 1 1 12 0v6z"/>','<path d="M17 17h4v8h-4zm7 0h4v8h-4z"/>','<circle cx="19" cy="21" r="3"/><circle cx="27" cy="21" r="3"/>','<path d="m16 25 6-10 6 10z"/>','<path d="m22 14 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>'];
+    return svg("0 0 44 48",'<ellipse cx="22" cy="44" rx="19" ry="2.8" fill="#10121b"/><g fill="'+tones[i]+'" stroke="'+tones[i]+'" stroke-width="2.5">'+frames[i]+'</g><path d="M12 43V15q10-7 20 0v28z" fill="#303044"/><g fill="'+tones[i]+'">'+windows[i]+'</g><circle cx="28.7" cy="33" r="1.6" fill="#f7eac5"/><path d="M4 44h36" stroke="'+tones[i]+'" stroke-width="2" stroke-linecap="round"/>',"km-door");
+  }
+  function guestArt(i) {
+    const hair = [
+      'M9 25Q5 8 22 8q12-2 16 12-9 0-13-5-5 8-16 10z','M8 20q-1-8 6-10 10-9 21 1l3 11-10-4-4-4-5 6z',
+      'M8 22q-2-13 11-16 14-3 20 11l-9 3-2-5q-8 6-20 7z','M8 23Q7 5 22 6q13 0 16 18-7-2-11-8l-6 6 1-5-14 6z',
+      'M8 25Q3 11 15 9q7-9 18 0 6 3 5 15l-7-3-3-8q-8 8-20 12z','M8 21Q9 7 22 9q12-6 16 10l-5 4-6-8q-10 6-19 6z',
+      'M8 22Q4 10 16 9q15-9 22 9l-8 2-4-5-8 7z','M7 22q-1-12 11-14 12-7 19 9l1 7-8-4-7-5q-7 8-16 7z'
+    ];
+    return svg("0 0 46 48",'<circle cx="23" cy="24" r="22" fill="#393848"/><path d="M4 47q1-12 10-14l9 4 9-4q8 2 10 14z" fill="'+tones[i]+'"/><path d="M19 30v7q4 4 8-1v-6" fill="#bb8068"/><ellipse cx="23" cy="23" rx="13" ry="13" fill="'+(i%3===1?"#ba856a":i%3===2?"#dcaa89":"#eac4a3")+'"/><path d="'+hair[i]+'" fill="#3b303a"/><g fill="#3c3037"><circle cx="18" cy="23" r="1.2"/><circle cx="28" cy="23" r="1.2"/></g><path d="M21 28q3 1.5 5-1" fill="none" stroke="#724d52" stroke-width="1.15" stroke-linecap="round"/><path d="m15 34 7 6-5 4-4-8m18-2-7 6 4 4 6-8" fill="#fff" opacity=".48"/>',"km-guest");
+  }
+  function stampArt() {
+    return svg("0 0 42 42",'<path d="m21 2 4 3 5 .2 2.5 4.3 4.5 2.3.5 5 2.5 4.2-2.5 4.2-.5 5-4.5 2.3-2.5 4.3-5 .2-4 3-4-3-5-.2-2.5-4.3L5 30.2l-.5-5L2 21l2.5-4.2.5-5 4.5-2.3L12 5.2l5-.2z" fill="#ffd986"/><circle cx="21" cy="21" r="12.5" fill="none" stroke="#574a39"/><path d="m14 21 5 5 9-10" stroke="#443844" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',"km-stamp");
+  }
+  function cardFrame() {
+    return svg("0 0 80 50",'<rect x="2" y="2" width="76" height="46" rx="5" fill="none" stroke="currentColor" stroke-opacity=".5"/><path d="M9 14v-5h7m48 32h7v-5" stroke="currentColor" fill="none"/><g fill="currentColor"><circle cx="68" cy="11" r="2"/><circle cx="62" cy="11" r="1"/></g>',"km-card-frame");
+  }
+  function title() {
+    const snd = App.save.settings.sound && App.sound === "on";
+    const resume = App.save.resume;
+    return frame('<header class="km-marquee"><span class="km-brand">'+icon("mic")+'</span>'+
+      button(snd ? "소리 끄기" : "소리 켜기","sound","km-sound",snd ? "sound":"muted")+
+      '</header><div class="km-title-body"><div class="km-art-window">'+stageArt()+'</div>'+
+      '<h1>키 맞춤 <em>노래방</em></h1><p>가락을 옮기고 조의 변화를 발견해요.</p></div>'+
+      '<footer class="km-title-actions">'+(resume ? button("이어 하기","resume","km-primary","arrow") : "")+
+      button("시작","start",resume ? "km-secondary":"km-primary","arrow")+'</footer>',"km-title");
+  }
+  const guide = [
+    ["격자를 읽어요","세로는 음높이, 가로는 시간이에요. 막대가 높을수록 높은 음이에요."],
+    ["이름과 번호를 봐요","밝은 일곱 줄이 틀이에요. 줄 옆의 글자는 음이름이고, 숫자는 틀 안의 번호예요."],
+    ["옮긴 뒤 확정해요","[키 올리기]와 [키 내리기]로 원하는 자리를 찾고 [확정]을 눌러요."]
+  ];
+  function guideArt(i) {
+    const palette = { line:"#64718b",lit:"#586999", bar:"#ffd866",ink:"#dbe1f1", bg:"#242834" };
+    let rows="";
+    for(let row=0;row<6;row++){
+      const y = 21 + 13*row, midi = 65 - row;
+      rows+='<rect x="48" y="'+y+'" width="172" height="12" fill="'+(degOfPc(0,midi)===0?"#267a70":inFrame(0,midi)?palette.lit:palette.bg)+'"/>';
+    }
+    const labels = i===1 ? '<g fill="#e2e5f1" font-size="12" text-anchor="end"><text x="42" y="95">C 1</text><text x="42" y="70">D 2</text><text x="42" y="43">E 3</text></g>' : "";
+    const arrow = i===0 ? '<g fill="none" stroke="#a8dfcc" stroke-width="2" stroke-linejoin="round"><path d="M36 92V26m-5 6 5-6 5 6M52 105h159m-6-5 6 5-6 5"/></g><g fill="#d4f6e5" font-size="14"><text x="12" y="17">음높이</text><text x="216" y="110">시간</text></g>' : "";
+    const bars = [[61,86,1],[97,60,2],[133,34,3],[169,60,2]].map(([x,y,n])=>'<g><rect x="'+x+'" y="'+y+'" width="31" height="12" rx="3" fill="'+palette.bar+'"/><text x="'+(x+15)+'" y="'+(y+10)+'" fill="#202231" font-size="12" text-anchor="middle">'+n+'</text></g>').join("");
+    if(i===2) return svg("0 0 268 120",'<rect x="22" y="15" width="224" height="90" rx="12" fill="#262b3b" stroke="#717c9b"/><rect x="38" y="30" width="93" height="25" rx="6" fill="#394059"/><rect x="137" y="30" width="93" height="25" rx="6" fill="#4d5775" stroke="#a9ebd0"/><rect x="38" y="64" width="192" height="27" rx="6" fill="#ffd866"/><g text-anchor="middle" font-weight="700" font-size="14"><text x="84" y="48" fill="#f3f4f8">키 내리기</text><text x="183" y="48" fill="#f3f4f8">키 올리기</text><text x="134" y="83" fill="#1a1a1a">확정</text></g>',"km-guide-art");
+    return svg("0 0 268 120",rows+bars+labels+arrow,"km-guide-art");
+  }
+  function howto() {
+    const i = App.howtoAt || 0;
+    return frame(heading("처음 안내",'<span class="km-counter">'+(i+1)+' / 3</span>')+
+      '<div class="km-guide-body"><div class="km-guide-figure">'+guideArt(i)+'</div><h2>'+guide[i][0]+'</h2><p>'+guide[i][1]+'</p></div><div class="km-actions">'+
+      (i ? button("이전","prev-howto","km-secondary","back") : "")+button(i===2?(App.returnScreen==="settings"?"설정으로":"시작"):"다음","next-howto","km-primary","arrow")+'</div>',"km-guide");
+  }
+  function map() {
+    const completed = Object.values(App.save.rooms).filter(room=>room.done).length;
+    const tiles = ROOMS.map((room,i) => {
+      const open = i===0 || App.save.rooms[ROOMS[i-1].id]?.done;
+      const record = App.save.rooms[room.id];
+      const label = room.name.replace(/^\d+단\s*/, "");
+      return '<button type="button" class="km-room '+(open ? "km-room-open":"km-room-lock")+'" data-action="room" data-room="'+i+'" '+(open ? "" : "disabled")+
+        ' style="--room-tone:'+tones[i]+'"><span class="km-room-art">'+doorArt(i)+(record?.stamp ? stampArt() : "")+'</span>'+
+        '<span class="km-room-text"><small>'+i+'단</small><strong>'+esc(label)+'</strong></span><span class="km-room-status">'+
+        (open ? (record?.stamp ? "도장 받음":record?.done?"마감 · 다시 하기":"신청곡 "+room.jobs.length+"곡") : icon("lock")+"앞 방을 끝내면 열려요")+'</span></button>';
+    }).join("");
+    return frame(heading("방 지도",'<span class="km-counter">'+completed+' / 8 방 마감</span>')+
+      (App.save.resume ? '<div class="km-resume">'+button("이어 하기 · "+ROOMS[App.save.resume.room].name,"resume","km-secondary","arrow")+'</div>' : "")+
+      '<div class="km-rooms">'+tiles+'</div><nav aria-label="방 지도 메뉴" class="km-map-nav">'+button("기록","book","","book")+button("자유 화면","free","","free")+button("설정","settings","","sliders")+'</nav>',"km-map");
+  }
+  function marks() {
+    return ROOMS[App.room].jobs.map((job,i)=>{
+      const mark=App.marks[job.id] || "○";
+      return '<div class="km-mark"><small>'+(i+1)+'곡</small><b aria-label="'+(mark==="●"?"한 번에":mark==="◐"?"도움 받음":"아직 끝내지 않음")+'">'+mark+'</b></div>';
+    }).join("");
+  }
+  function result() {
+    const room=ROOMS[App.room], result=App.result||{}, fresh=result.newCards||[];
+    return frame(heading("방 마감",back())+'<div class="km-result-head">'+guestArt(App.room)+'<div><h2>'+esc(room.name)+'</h2><p>신청곡 '+room.jobs.length+'곡을 마쳤어요.</p></div>'+
+      (result.stamp ? stampArt() : "")+'</div><div class="km-marks">'+marks()+'</div><div class="km-result-info"><p><b>한 번에</b> '+(result.count||0)+' / '+room.jobs.length+'곡</p>'+
+      '<p><b>도장</b> '+(result.stamp?"도장을 받았어요.":"한 번에 "+Math.ceil(room.jobs.length*.8)+"곡을 마치면 받아요.")+'</p>'+
+      '<p><b>새 키 카드</b> '+(fresh.length ? fresh.map(keyName).join(" · ") : "이번 판에 새로 받은 카드가 없어요.")+'</p>'+
+      '<p><b>자주 걸린 까닭</b> '+esc(result.topCause || "도움 없이 마쳤어요.")+'</p></div><footer class="km-actions">'+button("다시 하기","room","km-secondary","","data-room="+App.room)+
+      (App.room<7?button("다음 방","room","km-primary","arrow","data-room="+(App.room+1)):button("방 지도","map","km-primary","arrow"))+'</footer>',"km-result");
+  }
+  const sceneTitles = ["같은 노래","조의 이름","칠 수 있는 자리","음표와 조표","올린 4번","틀 밖의 음","한 걸음","한 칸과 한 걸음"];
+  const terms = [["키","조"],["틀","음계(장음계)"],["밝은 줄","음계의 음"],["1번 줄","으뜸음"],["번호","음계의 몇째 음"],["칸","반음"],["걸음","5도권의 한 걸음"],["통째로 옮기기","조옮김"],["곡 안에서 틀이 바뀜","조바꿈"],["올림표 쪽 한 걸음의 조","딸림조"],["내림표 쪽 한 걸음의 조","버금딸림조"],["표","임시표"]];
+  function keyCard(k) {
+    const owned = App.save.cards.includes(k);
+    if(!owned) return '<li class="km-key km-key-locked">'+cardFrame()+icon("lock")+'<span>아직 만나지 않은 조</span></li>';
+    const scale=scaleOf(k), tonic=scale[0], first=App.save.cardFirst?.[k] || Session.firstJob(k);
+    const korean=(tonic.a<0?"내림":tonic.a>0?"올림":"")+["다","라","마","바","사","가","나"][tonic.L]+"장조";
+    const signs=sigOf(k);
+    const readNames = notes => notes.map(n=>LETTERS[n.L]+(n.a>0 ? " 올림표".repeat(n.a) : " 내림표".repeat(-n.a))).join(", ");
+    const sigText = signs.length ? (k>0?"올림표":"내림표")+" "+signs.length+"개 · "+signs.map(noteName).join(" ") : "없음";
+    return '<li class="km-key">'+cardFrame()+'<h3>'+esc(keyName(k))+' <small>'+esc(korean)+'</small></h3>'+
+      '<span><span aria-hidden="true">조표 '+sigText+'</span><span class="km-sr">조표 '+(signs.length?readNames(signs):"없음")+'</span></span>'+
+      '<span><span aria-hidden="true">'+scale.map(noteName).join(" · ")+'</span><span class="km-sr">일곱 음 '+readNames(scale)+'</span></span><small>'+(App.save.cardFirst?.[k]?"처음 만난 곡":"처음 만날 수 있는 곡")+' '+esc(first||"")+'</small></li>';
+  }
+  function book() {
+    const cards=Array.from({length:11}, (_,i)=>keyCard(i-5)).join("");
+    const scenes=sceneTitles.map((name,i)=>{
+      const id="S"+(i+1), unlocked=App.save.scenes.includes(id);
+      return button(name,"scene-replay","km-discovery",unlocked?"arrow":"lock",'data-id="'+id+'" '+(unlocked ? "":'disabled aria-label="'+esc(name)+' 아직 열리지 않았어요"'));
+    }).join("");
+    const causes=Object.entries(App.save.causes).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    return frame(heading("기록",back())+'<section class="km-book-scroll"><h2>키 카드 <small>'+App.save.cards.length+' / 11</small></h2><ul class="km-keys">'+cards+'</ul>'+
+      '<h2>발견 장면 <small>'+App.save.scenes.length+' / 8</small></h2><div class="km-discoveries">'+scenes+'</div><h2>자주 걸린 까닭</h2>'+
+      (causes.length?'<ol class="km-causes">'+causes.map(([name,n])=>'<li>'+esc(name)+' <b>'+n+'번</b></li>').join("")+'</ol>':'<p>아직 기록된 까닭이 없어요.</p>')+
+      '<h2>화면의 말과 음악 용어</h2><dl class="km-terms">'+terms.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl></section>',"km-book");
+  }
+  function settings() {
+    if(App.confirmReset) return frame(heading("기록 지우기")+'<div class="km-reset" role="alertdialog" aria-labelledby="km-reset-title" aria-describedby="km-reset-hint"><h2 id="km-reset-title">모든 기록을 지울까요?</h2><p id="km-reset-hint">방 도장과 키 카드, 발견 장면, 이어 하기와 설정이 지워져요. 지운 뒤에는 되돌릴 수 없어요.</p><div class="km-actions">'+button("취소","reset-cancel","km-secondary")+button("기록 지우기","reset-confirm","km-danger")+'</div></div>',"km-settings");
+    const items=[["sound","소리","무대의 가락과 조작음을 들어요."],["slow","느리게","가락을 한 자리마다 0.5초로 들어요."],["help","살아 있는 표시","방의 앞 두 곡에서 도움 표시를 봐요."]];
+    return frame(heading("설정",back())+'<div class="km-switches">'+items.map(([key,name,desc])=>'<label class="km-switch"><span><strong>'+name+'</strong><small>'+desc+'</small></span><input type="checkbox" data-action="setting" data-setting="'+key+'" '+(App.save.settings[key]?'checked':'')+'></label>').join("")+'</div><div class="km-settings-links">'+button("처음 안내 다시 보기","howto","km-secondary","book")+button("기록 지우기","reset-ask","km-quiet")+'</div>',"km-settings");
+  }
+  function testScreen() {
+    const tests=Array.isArray(App.tests) ? App.tests : [];
+    return frame(heading("자가검사",back())+'<div class="km-book-scroll"><h2>'+tests.filter(t=>t.ok).length+' / '+tests.length+' 통과</h2><ol class="km-tests">'+tests.map(t=>'<li>'+esc(t.name)+' <b>'+ (t.ok?"통과":"실패")+'</b></li>').join("")+'</ol></div>',"km-book");
+  }
+  return {title,howto,map,result,book,settings,test:testScreen,guestArt};
+})();
+function renderScreens() {
+  const host = document.getElementById("screen-view"), screen=Lobby[App.screen];
+  if(!host) return;
+  host.hidden=!screen;
+  if(!screen) return;
+  const focus=document.activeElement, previous=host.dataset.screen;
+  const selector=host.contains(focus) && focus.dataset.action ?
+    '[data-action="'+focus.dataset.action+'"]'+(focus.dataset.setting?'[data-setting="'+focus.dataset.setting+'"]':"")+(focus.dataset.room?'[data-room="'+focus.dataset.room+'"]':"") : null;
+  const scroll=previous===App.screen ? host.querySelector(".km-book-scroll")?.scrollTop || 0 : 0;
+  host.innerHTML=screen();
+  host.dataset.screen=App.screen;
+  if(scroll) host.querySelector(".km-book-scroll").scrollTop=scroll;
+  if(selector && previous===App.screen) host.querySelector(selector)?.focus({preventScroll:true});
+}
+
+// ═══ 6. AUDIO ═══ 모든 소리는 오디오 클록에 한 번에 예약하고 묶음으로 취소한다. 타이머로 음을 잇지 않는다.
+// 음높이가 있는 소리는 무대의 음뿐이다. 효과음은 잡음이다.
+const Sound = (() => {
+  let ac = null, out = null, noise = null, live = [], token = 0, tell = () => {};
+  const state = () => (!ac ? "none" : ac.state === "running" ? "on" : "off");
+  function make() {
+    if (ac) return ac;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    let context;
+    try {
+      context = new AC();
+      out = context.createGain();
+      out.gain.value = 0.9;
+      out.connect(context.destination);
+      noise = context.createBuffer(1, Math.floor(context.sampleRate * 0.25), context.sampleRate);
+    } catch {
+      if (context && context.state !== "closed") {
+        try { context.close().catch(() => {}); } catch {}
+      }
+      return null;
+    }
+    ac = context;
+    const d = noise.getChannelData(0);
+    let x = 22222;
+    for (let i = 0; i < d.length; i++) { x = (x * 16807) % 2147483647; d[i] = (x / 2147483647) * 2 - 1; }
+    ac.onstatechange = () => {
+      if (ac !== context) return;
+      if (ac.state !== "running") stop();
+      if (ac.state === "closed") ac = null;
+      tell(state());
+    };
+    return ac;
+  }
+  async function wake(then) {
+    const c = make();
+    if (!c) { tell("none"); return; }
+    if (c.state !== "running") {
+      try { await c.resume(); } catch { tell(state()); return; }
+    }
+    if (ac !== c) return;
+    tell(state());
+    if (then && c.state === "running") then();
+  }
+  function cancelLive() {
+    if (!ac) return;
+    const now = ac.currentTime;
+    live.forEach((v) => { try { v.g.gain.cancelScheduledValues(now); v.g.gain.setValueAtTime(0, now); v.src.stop(now + 0.02); } catch (e) {} });
+    live = [];
+  }
+  function stop() {
+    ++token;                          // resume()를 기다리는 동안의 예약도 무효화한다
+    cancelLive();
+  }
+  function tone(at, dur, m) {
+    const g = ac.createGain(), o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain(), end = at + dur;
+    o1.type = "triangle"; o1.frequency.value = hz(m);
+    o2.type = "sine"; o2.frequency.value = hz(m + 12); g2.gain.value = 0.2;
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(0.26, at + 0.012);
+    g.gain.setValueAtTime(0.26, Math.max(at + 0.012, end - 0.07));
+    g.gain.linearRampToValueAtTime(0, end);
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(out);
+    o1.start(at); o2.start(at); o1.stop(end + 0.02); o2.stop(end + 0.02);
+    live.push({ g, src: o1 }, { g, src: o2 });
+  }
+  function burst(at, dur, freq, gain) {
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = noise;
+    bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = 1.2;
+    g.gain.setValueAtTime(gain, at);
+    g.gain.linearRampToValueAtTime(0, at + dur);
+    src.connect(bp); bp.connect(g); g.connect(out);
+    src.start(at); src.stop(at + dur + 0.02);
+    live.push({ g, src });
+  }
+  // 신호(ok, no, fix, tick)와 음의 차례를 한 묶음으로 예약한다. 앞의 묶음은 취소한다
+  function run(cue, list) {
+    const my = ++token;
+    cancelLive();
+    wake(() => {
+      if (my !== token) return;
+      const t0 = ac.currentTime + 0.04;
+      let lead = 0;
+      if (cue === "ok") { burst(t0, 0.04, 2600, 0.5); burst(t0 + 0.09, 0.05, 3400, 0.5); lead = 0.3; }
+      if (cue === "no") { burst(t0, 0.1, 420, 0.6); lead = 0.2; }
+      if (cue === "fix") { burst(t0, 0.06, 900, 0.5); lead = 0.2; }
+      if (cue === "tick") burst(t0, 0.03, 1500, 0.25);
+      list.forEach((x) => tone(t0 + lead + x.t, x.dur, x.m));
+    });
+  }
+  return { run, stop, state, unlock: () => wake(null), onState: (fn) => { tell = fn; } };
+})();
+
+// Product navigation, inputs and the boundary between pure flow and side effects.
+function persist(save) {
+  const value = Store.write(save);
+  setState({ save: value });
+  if (!Store.available()) $("storage-notice").hidden = false;
+}
+function cloneSave() { return JSON.parse(JSON.stringify(App.save)); }
+function checkpoint() {
+  if (App.devModel || App.sceneReplay || !["room", "scene"].includes(App.screen)) return;
+  const save = cloneSave();
+  save.resume = { room: App.room, queue: App.queue, at: App.screen === "room" && App.st && F.done(cur(), App.st) && App.at + 1 < App.queue.length ? App.at + 1 : App.at, marks: App.marks,
+    newCards: App.newCards, runCauses: App.runCauses };
+  persist(save);
+}
+function writeRoute(hash) {
+  if (location.hash === "#" + hash) return;
+  history.pushState({ kmn: true }, "", "#" + hash);
+}
+function navigate(screen, hash = screen) {
+  if (App.screen === "room" || (App.screen === "scene" && !App.sceneReplay)) checkpoint();
+  Sound.stop();
+  setState({ screen, confirmReset: false, devModel: null });
+  writeRoute(hash);
+  focusScreen();
+}
+function focusScreen() {
+  const root = $("app").hidden ? $("screen-view") : $("app");
+  const target = root.querySelector("h1,h2,[data-action],button");
+  if (target) { if (!target.matches("button")) target.tabIndex = -1; target.focus({ preventScroll: true }); }
+}
+function startRoom(room, resume = null) {
+  if (!Number.isInteger(room) || room < 0 || room > 7) return;
+  if (room > 0 && !App.save.rooms["d" + (room - 1)]?.done) { navigate("map"); return; }
+  Sound.stop();
+  const queue = resume ? resume.queue : Session.queue(room);
+  enterItem({ room, queue, at: resume?.at || 0, marks: resume?.marks || {},
+    newCards: resume?.newCards || [], runCauses: resume?.runCauses || {}, devModel: null, sceneReplay: false });
+  writeRoute("d" + room);
+}
+function enterItem(patch = {}) {
+  Sound.stop();
+  const queue = patch.queue || App.queue, at = patch.at ?? App.at, room = patch.room ?? App.room;
+  const item = queue[at];
+  if (item.kind === "scene") setState({ ...patch, screen: "scene", sceneId: item.id, sceneAt: 0 });
+  else {
+    const M = RoomModels[room].find((model) => model.id === item.id);
+    setState({ ...patch, screen: "room", st: F.start(M) });
+  }
+  checkpoint();
+  focusScreen();
+}
+function startHowto(from = "map") {
+  setState({ returnScreen: from, howtoAt: 0 });
+  navigate("howto");
+}
+function sing(cue, list, useTempo = true) {
+  if (App.muted) return;
+  // Slow mode changes slot duration while the gap between melodies stays 0.4s.
+  const M = App.screen === "room" ? cur() : null;
+  const slow = useTempo && App.save.settings.slow;
+  const scaled = slow ? list.map((x) => {
+    const start2 = M ? M.cols * UNIT + GAP : Infinity;
+    const t = x.t >= start2
+      ? M.cols * 0.5 + GAP + (x.t - start2) * 0.5 / UNIT
+      : x.t * 0.5 / UNIT;
+    return { ...x, t, dur: x.dur * 0.5 / UNIT };
+  }) : list;
+  Sound.run(cue, scaled);
+}
+function act(inp) {
+  if (App.screen === "free") { freeInput(inp); return; }
+  if (App.screen !== "room") return;
+  const M = cur(), was = App.st, st = F.input(M, was, inp);
+  if (st === was) return;
+  setState({ st });
+  if (st.note) return;
+  const kind = M.steps[st.step].kind;
+  if (kind === "shift" && st.s !== was.s) sing(null, [{ t: 0, dur: 0.2, m: F.pitches(M, st)[0] }], false);
+  else if (kind === "pick" && st.c !== was.c) sing(null, [{ t: 0, dur: 0.25, m: F.pitches(M, st)[st.c] }], false);
+  else if ((kind === "frame5" && st.kd !== was.kd) || (kind === "frame1" && st.f !== was.f)) sing("tick", []);
+}
+function confirm() {
+  if (App.screen === "scene") { advanceScene(); return; }
+  if (App.screen === "free") { setState({ free: { ...App.free, s: 0, kd: App.free.key } }); return; }
+  if (App.screen !== "room") return;
+  const M = cur(), before = App.st, grade = F.grade(M, before), r = F.confirm(M, before);
+  if (r.ev === "done") {
+    if (App.devModel) { navigate("test"); return; }
+    if (App.at === App.queue.length - 1) { finishRoom(); return; }
+    enterItem({ at: App.at + 1 }); return;
+  }
+  const patch = { st: r.st };
+  if (r.ev === "no" || r.ev === "fix") {
+    const family = Session.family(grade.code);
+    if (family && !App.devModel) {
+      const save = cloneSave();
+      save.causes[family] = (save.causes[family] || 0) + 1;
+      patch.save = save;
+      patch.runCauses = { ...App.runCauses, [family]: (App.runCauses[family] || 0) + 1 };
+    }
+  }
+  if (r.ev === "ok" && F.done(M, r.st) && !App.devModel) {
+    if (!currentItem().again && !App.marks[M.id]) patch.marks = { ...App.marks, [M.id]: r.st.clean ? "●" : "◐" };
+    const save = patch.save || cloneSave();
+    const received = Session.cardsFor(M, r.st).filter((k) => !save.cards.includes(k));
+    save.cards = [...new Set(save.cards.concat(received))];
+    save.cardFirst = { ...save.cardFirst };
+    for (const k of received) save.cardFirst[k] = M.id;
+    patch.save = save;
+    patch.newCards = [...new Set(App.newCards.concat(received))];
+  }
+  setState(patch);
+  if (patch.save) persist(patch.save);
+  // Completed jobs save the NEXT job checkpoint, preventing duplicate awards on reload.
+  if (r.ev === "ok" && F.done(M, r.st) && !App.devModel && App.at < App.queue.length - 1) {
+    const save = cloneSave();
+    save.resume = { room: App.room, queue: App.queue, at: App.at + 1, marks: App.marks,
+      newCards: App.newCards, runCauses: App.runCauses };
+    persist(save);
+  }
+  if (r.ev === "ok") sing("ok", r.st.step === M.proofAt ? F.sched(M, r.st, "proof") : []);
+  else if (r.ev === "no") sing("no", []);
+  else if (r.ev === "fix") sing("fix", []);
+}
+function finishRoom() {
+  const count = Object.values(App.marks).filter((mark) => mark === "●").length;
+  const save = Session.finish(App.save, App.room, App.marks);
+  const top = Object.entries(App.runCauses).sort((a, b) => b[1] - a[1])[0];
+  const result = { count, stamp: count >= Math.ceil(ROOMS[App.room].jobs.length * 0.8),
+    newCards: App.newCards, topCause: top ? top[0] : "" };
+  persist(save);
+  setState({ screen: "result", result });
+  writeRoute("map");
+  sing("ok", []);
+  focusScreen();
+}
+function advanceScene() {
+  if (App.sceneAt < 3) { setState({ sceneAt: App.sceneAt + 1 }); return; }
+  if (App.sceneReplay) { navigate("book"); return; }
+  const save = cloneSave();
+  if (!save.scenes.includes(App.sceneId)) save.scenes.push(App.sceneId);
+  const queue = Session.expand(App.queue, App.marks, App.room);
+  persist(save);
+  enterItem({ queue, at: App.at + 1 });
+}
+function listen() {
+  if (App.screen === "scene") {
+    const scene = Scenes.get(App.sceneId, App.sceneAt);
+    sing(null, F.sched(scene.M, scene.st, "now"));
+  } else if (App.screen === "free" && App.free?.started) {
+    sing(null, freeSchedule());
+  } else if (App.screen === "room") sing(null, F.sched(cur(), App.st, "now"));
+}
+function toggleSound() {
+  const soundOn = App.sound !== "on" && !App.muted ? true : App.muted;
+  if (!soundOn) Sound.stop();
+  setState({ muted: !soundOn });
+  const save = cloneSave(); save.settings.sound = soundOn; persist(save);
+  if (soundOn) Sound.unlock();
+}
+function handleAction(action, el) {
+  switch (action) {
+    case "start": App.save.seen.howto ? navigate("map") : startHowto(); break;
+    case "resume": if (App.save.resume) startRoom(App.save.resume.room, App.save.resume); break;
+    case "map": navigate("map"); break;
+    case "room": startRoom(Number(el.dataset.room)); break;
+    case "book": navigate("book"); break;
+    case "settings": navigate("settings"); break;
+    case "free": setupFree(); break;
+    case "howto": startHowto("settings"); break;
+    case "prev-howto": setState({ howtoAt: Math.max(0, App.howtoAt - 1) }); break;
+    case "next-howto":
+      if (App.howtoAt < 2) setState({ howtoAt: App.howtoAt + 1 });
+      else { const save = cloneSave(); save.seen.howto = true; persist(save); navigate(App.returnScreen); }
+      break;
+    case "scene-replay":
+      if (!App.save.scenes.includes(el.dataset.id)) break;
+      setState({ screen: "scene", sceneReplay: true, sceneId: el.dataset.id, sceneAt: 0 }); focusScreen(); break;
+    case "scene-return": navigate("book"); break;
+    case "reset-ask": setState({ confirmReset: true }); break;
+    case "reset-cancel": setState({ confirmReset: false }); break;
+    case "reset-confirm":
+      Sound.stop(); Store.clear();
+      setState({ save: Store.fresh(), muted: false, queue: [], marks: {}, screen: "title",
+        confirmReset: false, result: null, sceneReplay: false }); focusScreen(); break;
+    case "sound": toggleSound(); break;
+    case "test": openTests(); break;
+    case "free-start":
+      setState({ free: { ...App.free, started: true } }); break;
+    case "free-config": setState({ free: { ...App.free, started: false } }); break;
+  }
+}
+function onKey(e) {
+  if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const onButton = e.target.tagName === "BUTTON";
+  let used = true;
+  if (App.screen === "scene") {
+    if (e.key === "ArrowLeft") setState({ sceneAt: Math.max(0, App.sceneAt - 1) });
+    else if (e.key === "ArrowRight" || (e.key === "Enter" && !onButton)) advanceScene();
+    else if (/^l$/i.test(e.key)) listen(); else used = false;
+  } else if (App.screen === "room" || (App.screen === "free" && App.free?.started)) {
+    const kind = App.screen === "free" ? "free" : cur().steps[App.st.step].kind;
+    if (e.key === "ArrowUp" && ["shift", "frame1", "free"].includes(kind)) act({ t: "b" });
+    else if (e.key === "ArrowDown" && ["shift", "frame1", "free"].includes(kind)) act({ t: "a" });
+    else if (e.key === "ArrowRight" && ["pick", "frame5", "free"].includes(kind)) act({ t: kind === "free" ? "frame+" : "b" });
+    else if (e.key === "ArrowLeft" && ["pick", "frame5", "free"].includes(kind)) act({ t: kind === "free" ? "frame-" : "a" });
+    else if (kind === "choose" && /^[1-3]$/.test(e.key)) act({ t: "opt", i: +e.key - 1 });
+    else if (e.key === "Enter" && !onButton) confirm();
+    else if (/^l$/i.test(e.key)) listen();
+    else used = false;
+  } else used = false;
+  if (used) e.preventDefault();
+}
+function openTests() {
+  Sound.stop();
+  const tests = runTests().concat(typeof runProductTests === "function" ? runProductTests() : []);
+  setState({ screen: "test", tests, devModel: null });
+  writeRoute("test"); focusScreen();
+}
+function route() {
+  const h = location.hash.slice(1);
+  if (h === "test") { openTests(); return; }
+  if (/^d[0-7]$/.test(h)) {
+    const room = Number(h[1]);
+    if (App.save.resume?.room === room) startRoom(room, App.save.resume); else startRoom(room);
+    return;
+  }
+  if (new URLSearchParams(location.search).has("dev")) {
+    const M = ALL.flat().find((m) => m.id === h);
+    if (M) { Sound.stop(); setState({ devModel: M, screen: "room", st: F.start(M) }); return; }
+  }
+  if (["map", "book", "settings"].includes(h)) { setState({ screen: h }); return; }
+  if (h === "free") { setupFree(); return; }
+  setState({ screen: "title" });
+}
+function wire() {
+  Sound.onState((sound) => { if (App.sound !== sound) setState({ sound }); });
+  $("screen-view").addEventListener("click", (e) => {
+    const el = e.target.closest("[data-action]");
+    if (el && !el.disabled) handleAction(el.dataset.action, el);
+  });
+  $("screen-view").addEventListener("change", (e) => {
+    if (e.target.dataset.setting) {
+      const save = cloneSave(), key = e.target.dataset.setting;
+      if (!["sound", "slow", "help"].includes(key)) return;
+      save.settings[key] = e.target.checked;
+      if (key === "sound") { setState({ muted: !e.target.checked }); if (!e.target.checked) Sound.stop(); else Sound.unlock(); }
+      persist(save);
+      const control = $("screen-view").querySelector('[data-setting="' + key + '"]');
+      if (control) control.focus();
+    } else if (e.target.dataset.free) changeFree(e.target.dataset.free, e.target.type === "checkbox" ? e.target.checked : e.target.value);
+  });
+  $("hud-test").addEventListener("click", () => {
+    if (App.screen === "free") setState({ free: { ...App.free, started: false } });
+    else if (App.sceneReplay) navigate("book");
+    else navigate("map");
+  });
+  $("op-a").addEventListener("click", () => App.screen === "scene" ? setState({ sceneAt: Math.max(0, App.sceneAt - 1) }) : act({ t: "a" }));
+  $("op-b").addEventListener("click", () => act({ t: "b" }));
+  [0, 1, 2].forEach((i) => $("opt-" + i).addEventListener("click", () => act({ t: "opt", i })));
+  $("main").addEventListener("click", confirm);
+  $("listen").addEventListener("click", listen);
+  $("snd").addEventListener("click", toggleSound);
+  $("stage").addEventListener("pointerdown", (e) => {
+    if (App.screen !== "room") return;
+    const M = cur(); if (M.steps[App.st.step].kind !== "pick") return;
+    const box = $("stage").getBoundingClientRect();
+    const col = Math.max(0, Math.min(M.cols - 1, Math.floor((e.clientX - box.left - G.x0) / G.cw)));
+    act({ t: "bar", i: M.bars.findIndex((b) => col >= b.col && col < b.col + b.len) });
+  });
+  ["click", "touchstart", "keydown"].forEach((event) => document.addEventListener(event, () => {
+    if (!App.muted) Sound.unlock();
+  }, { passive: true }));
+  document.addEventListener("keydown", onKey);
+  window.addEventListener("resize", render);
+  window.addEventListener("hashchange", () => { checkpoint(); route(); });
+  window.addEventListener("popstate", () => {
+    if (["room", "scene", "book", "free", "settings", "result", "howto"].includes(App.screen)) {
+      checkpoint(); Sound.stop();
+      setState({ screen: "map", devModel: null, confirmReset: false });
+      history.replaceState({ kmn: true }, "", "#map"); focusScreen();
+    } else route();
+  });
+  window.addEventListener("pagehide", checkpoint);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) Sound.stop(); });
+  window.addEventListener("error", () => {
+    if (App.screen === "room") say("msg", "문제가 생겼어요. 새로 고쳐 주세요.");
+  });
+}
+
+const FreeMelodies = [...new Set([
+  "1 1 5 5 6 6 5-", "3 2 1 2 3 3 3-", "3 3 4 5 5 4 3 2",
+  "5 6 5 4 3 4 5-", "5 3 3- 4 2 2-", "3 2 1- 3 2 1-", "1 2 3 1",
+  "1 3 5 3", "5 3 1 3", "1 3 2 5", "1 2 3 5", "4 3 7, 1", "1 7, 4 3",
+  "5 4 3 2 1-", "1 2 3 4 5 5 5-", "1 1 1 2 3- 2-", "5 #4 5", "6 b7 6", "2 #1 2",
+  ...ROOMS.flatMap((room) => room.jobs.flatMap((job) => [job.mel, job.mel2].filter(Boolean)))
+])].map((mel) => [mel, parseMel(mel).map((t) =>
+  roleText({ num: t.num, alt: t.alt }) + (t.oct < 0 ? "↓" : t.oct > 0 ? "↑" : "") + (t.len > 1 ? "—" : "")
+).join(" ")]);
+function setupFree() {
+  navigate("free");
+  setState({ free: { mel: 0, key: 0, staff: false, back: false, s: 0, kd: 0, started: false } });
+}
+function makeFree(config) {
+  const melody = FreeMelodies[Number(config.mel)][0];
+  const M = buildModel({ id: "free", ask: "move", key: config.key,
+    base: 60 + tonicPc(config.key), mel: melody, by: 0 });
+  M.staff = config.staff; M.rows = config.staff ? ROWS_S : ROWS;
+  const pitches = M.bars.map((bar) => bar.m);
+  M.needRows = Math.max(...pitches) - Math.min(...pitches) + 1;
+  M.lo = Math.min(...pitches) - Math.floor((M.rows - M.needRows) / 2);
+  M.hi = M.lo + M.rows - 1;
+  const choices = range(-12, 12).filter((s) => {
+    if (pitches.some((m) => m + s < M.lo || m + s > M.hi)) return false;
+    return !config.staff || moveNotes(M.bars.map((b) => b.n), M.k, s).notes.every(inStaff);
+  });
+  M.sMin = Math.min(...choices); M.sMax = Math.max(...choices);
+  return { M, valid: M.needRows <= M.rows && choices.includes(0), choices };
+}
+function changeFree(key, value) {
+  const typed = key === "mel" || key === "key" ? Number(value) : value;
+  const free = { ...App.free, [key]: typed, s: 0 };
+  free.kd = free.key;
+  setState({ free });
+}
+function renderFreeSetup() {
+  if (!App.free) return;
+  const f = App.free, check = makeFree(f);
+  const options = range(-5, 5).map((k) => {
+    const allowed = makeFree({ ...f, key: k }).valid;
+    return '<option value="' + k + '"' + (k === f.key ? " selected" : "") + (!allowed ? " disabled" : "") + '>' + keyName(k) + (!allowed ? " · 창 밖" : "") + '</option>';
+  }).join("");
+  $("screen-view").innerHTML = '<div class="screen free-setup"><header class="screen-header"><button data-action="map">방 지도</button><h1>자유 화면</h1></header>' +
+    '<p class="sub">가락과 틀을 바꿔 보세요.</p><div class="free-fields">' +
+    '<label>가락<select data-free="mel">' + FreeMelodies.map((m, i) => '<option value="' + i + '"' + (i === Number(f.mel) ? " selected" : "") + '>' + m[1] + '</option>').join("") + '</select></label>' +
+    '<label>처음 조<select data-free="key">' + options + '</select></label>' +
+    '<label class="toggle"><input type="checkbox" data-free="staff"' + (f.staff ? " checked" : "") + '> 오선과 격자 함께 보기</label>' +
+    '<label class="toggle"><input type="checkbox" data-free="back"' + (f.back ? " checked" : "") + '> 뒤쪽 틀 따로 바꾸기</label></div>' +
+    (!check.valid ? '<p role="status">이 조합은 창에 들어오지 않아요. 다른 조나 보기를 골라 주세요.</p>' : '') +
+    '<button class="primary" data-action="free-start"' + (!check.valid ? " disabled" : "") + '>시연하기</button></div>';
+}
+function freeView() {
+  const f = App.free, { M } = makeFree(f), st = { ...F.start(M), s: f.s };
+  const V = F.view(M, st, false), key = moveOf(f.key, f.s).k2;
+  V.tag = "시연"; V.card = f.back ? "가락은 함께, 뒤쪽 틀은 따로 바꿔 보세요." : "키를 한 칸씩 옮겨 이름과 번호를 살펴보세요.";
+  V.msg = "원래 키에서 " + Math.abs(f.s) + "칸 " + (f.s < 0 ? "아래" : "위") + "예요. " + keyName(key) + ".";
+  V.main = "처음으로 되돌리기"; V.ops = { kind: "two", a: f.back ? "키 내리기" : "키 내리기", b: "키 올리기" };
+  if (f.back) {
+    const split = Math.floor(M.cols / 2);
+    V.divider = split; V.head = ""; V.headL = "앞 · " + keyName(key); V.headR = "뒤 · " + keyName(f.kd);
+    V.frames[0] = { ...V.frames[0], c1: split };
+    V.frames.push({ c0: split, c1: M.cols, k: f.kd, shift: 0, edge: "R" });
+    V.gutR = range(M.lo, M.hi).filter((m) => inFrame(f.kd, m)).map((m) => ({
+      m, name: rowName(f.kd, m), num: String(degOfPc(f.kd, m) + 1), tonic: degOfPc(f.kd, m) === 0
+    }));
+    V.bars = V.bars.map((bar) => bar.col < split ? bar : {
+      ...bar, label: inFrame(f.kd, bar.m + f.s) ? String(degOfPc(f.kd, bar.m + f.s) + 1) : "밖"
+    });
+  }
+  if (M.staff) {
+    const moved = moveNotes(M.bars.map((b) => b.n), M.k, f.s);
+    V.staff = { sig: key, cursor: null, notes: moved.notes.map((note, i) => staffNote(M.bars[i], note, signOf(key, note), false)) };
+  }
+  return { M, V };
+}
+function freeInput(input) {
+  if (!App.free?.started) return;
+  const f = App.free, { choices } = makeFree(f);
+  if (input.t === "a" || input.t === "b") {
+    const delta = input.t === "a" ? -1 : 1;
+    if (!choices.includes(f.s + delta)) { say("msg", "화면의 끝이에요. 반대쪽으로 옮겨 보세요."); return; }
+    setState({ free: { ...f, s: f.s + delta, kd: moveOf(f.kd, delta).k2 } });
+    sing(null, [{ t: 0, dur: 0.2, m: freeSchedule()[0].m }], false);
+  } else if (f.back) {
+    const delta = input.t === "frame-" || input.i === 0 ? -1 : 1;
+    if (f.kd + delta < -5 || f.kd + delta > 6) return;
+    setState({ free: { ...f, kd: f.kd + delta } }); sing("tick", []);
+  }
+}
+function freeSchedule() {
+  const { M } = makeFree(App.free);
+  return F.sched(M, { ...F.start(M), s: App.free.s }, "now");
+}
+
+// ═══ 8. TESTS ═══ 페이지를 열 때 돈다. 통과 수를 화면 위쪽에 적는다. 그 단추를 누르면 목록이 보인다.
+function runTests() {
+  const T = [], t = (name, fn) => { let ok = false; try { ok = !!fn(); } catch (e) { ok = false; } T.push({ name, ok }); };
+  const names = (k) => scaleOf(k).map(noteName).join(" ");
+  const at = (M, p) => Object.assign(F.start(M), p);
+  const MODELS = ALL[0], NEW = ALL[1], EVERY = [].concat(...ALL);                // 격자 여섯 곡, 오선과 가르기, 모든 곡
+  const all = EVERY.map((M) => {
+    try { return { M, list: F.scenes(M) }; }
+    catch (error) { return { M, list: [], error }; }
+  });
+  const fin = (M, a) => a.phase === "ok" && a.step === M.steps.length - 1;
+  t("TH-01 자연음은 공식의 누적합", () => NAT.join() === "0,2,4,5,7,9,11");
+  t("TH-02 G장조", () => names(1) === "G A B C D E F♯");
+  t("TH-03 B♭장조", () => names(-2) === "B♭ C D E♭ F G A");
+  t("TH-04 F♯장조의 일곱째 음은 E♯", () => names(6) === "F♯ G♯ A♯ B C♯ D♯ E♯");
+  t("TH-05 D♭장조", () => names(-5) === "D♭ E♭ F G♭ A♭ B♭ C");
+  t("TH-06 열다섯 조 모두 글자를 한 번씩", () => range(-7, 7).every((k) => new Set(scaleOf(k).map((x) => x.L)).size === 7 && scaleOf(k).filter((x) => x.a).length === Math.abs(k)));
+  t("TH-07 ♯의 차례", () => sigOf(7).map((x) => LETTERS[x.L]).join("") === "FCGDAEB");
+  t("TH-08 ♭의 차례", () => sigOf(-7).map((x) => LETTERS[x.L]).join("") === "BEADGCF");
+  t("TH-09 마지막 ♯은 이끎음", () => range(1, 7).every((k) => sigOf(k)[k - 1].L === scaleOf(k)[6].L));
+  t("TH-10 칸에서 걸음", () => range(0, 11).map(stepsOf).join() === "0,-5,2,-3,4,-1,6,1,-4,3,-2,5");
+  t("TH-11 달라진 줄: 한 걸음에 하나, 한 칸에 다섯", () => { const d = diffRows(0, 1); return d.came.length === 1 && noteName(d.gone[0]) === "F" && noteName(d.came[0]) === "F♯" && diffRows(0, stepsOf(1)).came.length === 5; });
+  t("TH-12 주파수", () => Math.abs(hz(69) - 440) < 1e-9 && Math.abs(hz(60) - 261.6256) < 1e-3);
+  t("MV-01 두 칸 아래는 B♭장조, 글자 하나 아래", () => moveOf(0, -2).k2 === -2 && moveOf(0, -2).d === -1);
+  t("MV-02 옮겨도 번호는 그대로(전수)", () => range(-5, 6).every((k) => range(-12, 12).every((s) => range(1, 7).every((num) => [-1, 0, 1].every((alt) => { const a = noteAt(k, 60 + tonicPc(k), num, alt, 0), mv = moveOf(k, s), b = shiftNote(a, mv.d, s), r = roleOf(mv.k2, b); return r.num === num && r.alt === alt && midiOf(b) - midiOf(a) === s; })))));
+  t("MV-03 이름은 바뀐다", () => moveNotes(spell(0, 60, parseMel("1 1 5 5 6 6 5-")), 0, -2).notes.map(noteName).join(" ") === "B♭ B♭ F F G G F");
+  t("MV-04 C장조의 F♯은 F장조에서 B 제자리표", () => { const b = moveNotes([noteAt(0, 60, 4, 1, 0)], 0, 5).notes[0]; return noteName(b) === "B" && signOf(-1, b) === 0; });
+  t("MV-05 틀 안에서 한 줄 올리면 다른 가락", () => spell(0, 60, parseMel("1 2 3 1")).map((n) => noteName(stepIn(0, n, 1))).join(" ") === "D E F D");
+  t("MV-06 틀을 민 것은 옮긴 조의 틀", () => range(-5, 6).every((k) => range(-7, 7).every((s) => range(48, 84).every((m) => inFrame(k, m - s) === inFrame(moveOf(k, s).k2, m)))));
+  t("MV-07 다른 조에서도 틀 안의 한 줄", () => spell(2, 62, parseMel("1 2 3 1")).map((n) => noteName(stepIn(2, n, 1))).join(" ") === "E F♯ G E" && keyName(-5) === "D♭장조" && rowName(1, 66) === "F♯" && rowName(1, 65) === "");
+  t("MV-08 가락 씨앗의 표와 옥타브", () => spell(1, 67, parseMel("4 3 7, 1")).map((n) => noteName(n) + n.o).join(" ") === "C5 B4 F♯4 G4" && spell(0, 60, parseMel("b7 #4 1'")).map((n) => noteName(n) + n.o).join(" ") === "B♭4 F♯4 C5" && refSemis(8) === 14 && refSemis(-1) === -1);
+  t("FR-01 넷째와 일곱째 음만으로는 틀이 둘", () => fitFrames([5, 11], range(-5, 6)).length === 2);
+  t("FR-02 G C F♯에 맞는 틀은 G장조 하나", () => fitFrames([67, 72, 66], range(-5, 6)).join() === "1");
+  t("SG-01 오선의 자리와 덧줄", () => [N(2, 0, 4), N(3, 1, 5), N(0, 0, 4), N(5, -1, 5), N(6, 0, 3)].map(staffPos).join() === "0,8,-2,10,-3" && [-3, -2, -1, 0, 9, 10, 12].map((p) => ledgersOf(p).join("/")).join() === "-2,-2,,,,10,10/12" && [N(0, 0, 4), N(6, 0, 3), N(5, 0, 5), N(6, 0, 5)].map(inStaff).join() === "true,false,true,false");
+  t("SG-02 조표의 자리는 규칙으로", () => sigPos(7).map((x) => x.pos).join() === "8,5,9,6,3,7,4" && sigPos(-7).map((x) => x.pos).join() === "4,7,3,6,2,5,1" && sigPos(0).length === 0 && sigPos(-2).map((x) => LETTERS[x.L] + x.a).join() === "B-1,E-1");
+  t("SG-03 악보는 쓰고 읽으면 같은 음(전수)", () => range(-7, 7).every((k) => range(-7, 7).every((k0) => range(1, 7).every((num) => [-1, 0, 1].every((alt) => { const n = noteAt(k0, 60 + tonicPc(k0), num, alt, 0); return readNote(k, writeNote(k, n)) === midiOf(n); })))) && readNote(2, { L: 3, o: 4, sign: null }) === 66 && readNote(2, { L: 3, o: 4, sign: 0 }) === 65 && writeNote(-1, N(6, 0, 4)).sign === 0 && writeNote(-1, N(6, -1, 4)).sign === null);
+  t("GN-01 모든 씨앗이 출제 검사를 통과", () => all.every((x) => !x.error) && EVERY.every((M) => F.check(M).length === 0));
+  t("GN-02 창은 열여섯 줄(오선 방식은 열 줄), 자리는 여덟 이하", () => EVERY.every((M) => M.hi - M.lo + 1 === M.rows && M.rows === (M.staff ? ROWS_S : ROWS) && M.cols <= MAXCOLS));
+  t("GN-03 받아들이는 답", () => MODELS[0].valid.join() === "2" && MODELS[1].valid.join() === "-2" && MODELS[3].valid.join() === "-2,3,5");
+  t("GN-05 창과 옮길 수 있는 폭", () => [MODELS[1].lo, MODELS[1].hi, MODELS[1].sMin, MODELS[1].sMax, MODELS[4].kMin, MODELS[4].kMax, MODELS[5].fMin, MODELS[5].fMax].join() === "56,71,-4,2,-4,4,-4,4" && MODELS.map((M) => M.proofAt).join() === "0,0,0,0,2,1" && NEW.map((M) => M.proofAt).join() === "0,1,0,0");
+  t("GN-06 받지 않는 씨앗", () => { const bad = (seed, why) => F.check(buildModel(Object.assign({ id: "x", key: 0, base: 60 }, seed))).some((x) => x.includes(why)), turn = { ask: "turn", mel: "1 3 2 5", to: 1, base2: 67, num: { of: 5, opts: ["same", "other", "ok"] } }; return bad(Object.assign({ mel2: "1 7, 1 3" }, turn), "하나가 아니다") && bad(Object.assign({ mel2: "5, 4 3 4" }, turn), "하나가 아니다") && bad({ ask: "fit", mel: "1 2 3 1", band: [60, 64], opts: ["still", "ok", "dir"] }, "이미 맞다") && bad({ ask: "same", mel: "1 1 1 1", by: 2, steps: 1, opts: ["rigid", "step"] }, "같은 가락") && !onInst(MODELS[3], 59) && onInst(MODELS[3], 60) && !onInst(MODELS[3], 61); });
+  t("GN-04 틀 밖의 첫 음과 새 조", () => MODELS[4].pickAt === 6 && MODELS[4].k2 === 1 && MODELS[5].k2 === -5);
+  t("GN-07 오선 방식은 오선 창 안에서만 옮긴다", () => [NEW[0].sMin, NEW[0].sMax, NEW[0].valid.join()].join() === "0,4,2" && EVERY.filter((M) => M.staff && M.steps[0].kind === "shift").every((M) => range(M.sMin, M.sMax).every((s) => moveNotes(M.bars.map((b) => b.n), M.k, s).notes.every(inStaff))));
+  t("GN-08 받지 않는 오선 씨앗", () => { const bad = (seed, why) => F.check(buildModel(Object.assign({ id: "x", key: 0, base: 60 }, seed))).some((x) => x.includes(why)), o = ["still", "ok", "flip"]; return bad({ ask: "sig", mel: "1 1 5 5 6 6 5-", by: 2, opts: o }, "가락이 같다") && bad({ ask: "sig", mel: "1 2 3 1", by: -5, moved: true, opts: o }, "오선 창") && bad({ ask: "fix", mel: "1 2 3 1", by: 3, steps: 1, opts: o }, "줄 수") && bad({ ask: "fix", mel: "1 1 5 5", by: 2, steps: 1, opts: o }, "없거나 전부") && bad({ ask: "acc", mel: "5 4 5", by: 5, moved: true }, "임시표가 붙는 음") && bad({ ask: "acc", mel: "5 #4 #5", by: 5, moved: true }, "임시표가 붙는 음") && bad({ ask: "acc", key: 4, base: 64, mel: "5 #4 5", by: 2, moved: true }, "조표가 5개") && bad({ ask: "acc", mel: "2 #3 2", by: 2, moved: true }, "겹표") && bad({ ask: "sig", mel: "1 #4 5", by: 2, opts: o }, "임시표가 있다"); });
+  t("FL-01 바른 길로 모든 곡", () => EVERY.every((M) => { let st = F.start(M); for (let i = 0; i < M.steps.length; i++) { const r = F.confirm(M, Object.assign({}, st, F.answer(M, st))); if (r.ev !== "ok") return false; const n = F.confirm(M, r.st); if (n.ev !== (i + 1 < M.steps.length ? "step" : "done")) return false; st = n.st; } return st.clean; }));
+  t("FL-02 두 번 틀리면 고쳐 주고 확정을 기다린다", () => { const M = MODELS[1], a = F.confirm(M, F.start(M)), b = F.confirm(M, a.st), c = F.confirm(M, b.st); return a.ev === "no" && a.st.cause.code === "band.high" && a.st.cause.n === 2 && b.ev === "fix" && b.st.s === -2 && b.st.phase === "fixed" && c.ev === "ok" && !c.st.clean; });
+  t("FL-03 고르지 않은 확정은 채점하지 않는다", () => { const M = MODELS[4], r = F.confirm(M, F.start(M)); return r.ev === null && r.st.tries === 0 && r.st.note === "pick.none"; });
+  t("FL-04 확정 뒤에는 옮겨지지 않는다", () => { const M = MODELS[0], r = F.confirm(M, at(M, { s: 2 })); return r.ev === "ok" && F.input(M, r.st, { t: "b" }).s === 2; });
+  t("FL-05 허용 전이만", () => { const okSet = ["play>ok>ok", "play>no>play", "play>fix>fixed", "fixed>ok>ok", "ok>step>play", "ok>done>ok", "play>null>play"]; return all.every((x) => x.list.every((a) => { const r = F.confirm(x.M, a); return okSet.includes(a.phase + ">" + r.ev + ">" + r.st.phase); })); });
+  t("FL-06 틀린 답마다 까닭이 있다", () => all.every((x) => x.list.every((a) => { const r = F.confirm(x.M, a); return r.ev !== "no" || F.msg(x.M, r.st).length > 0; })));
+  const right = (M, a) => {
+    const sp = M.steps[a.step], back = M.bars.filter((b) => b.seg === 1);
+    if (sp.kind === "shift") { const ms = M.bars.map((b) => b.m + a.s); return sp.goal === "by" ? a.s === M.by : sp.goal === "band" ? ms.every((m) => m >= M.band[0] && m <= M.band[1]) : ms.every((m) => inFrame(M.inst.k, m) && m >= M.inst.lo && m <= M.inst.hi); }
+    if (sp.kind === "frame5") return back.every((b) => inFrame(a.kd, b.m));
+    if (sp.kind === "frame1") return back.every((b, j) => degOfPc(M.k, b.m - a.f) + 1 === M.bars[j].num);
+    if (sp.kind === "pick") { if (a.c === null) return false; if (sp.what === "fix") return midiOf(stepIn(M.k, M.bars[a.c].n, M.lines)) - M.bars[a.c].m !== M.by; return !inFrame(M.k, M.bars[a.c].m) && M.bars.slice(0, a.c).every((b) => inFrame(M.k, b.m)); }
+    if (a.o === null) return false;
+    if (sp.what === "acc") { const b = M.bars.find((x) => x.alt !== 0), x = moveNotes([b.n], M.k, M.by).notes[0]; return { sharp: 1, natural: 0, flat: -1 }[sp.opts[a.o]] === b.m + M.by - 12 * (x.o + 1) - NAT[x.L]; }
+    return sp.opts[a.o] === { key: "ok", same: "rigid", num: "ok", sig: "ok", which: M.ask === "told" ? "move" : "turn" }[sp.what];
+  };
+  t("FL-07 바른 답만 받는다(따로 적은 판정과 전수 대조)", () => all.every((x) => x.list.every((a) => a.phase !== "play" || a.tries !== 0 || (F.confirm(x.M, a).ev === "ok") === right(x.M, a))));
+  t("FL-08 틀린 길: 단계마다 두 번 틀려도 새 단계는 깨끗하게", () => EVERY.every((M) => { let st = F.start(M); for (let i = 0; i < M.steps.length; i++) { const sp = M.steps[i], bad = sp.kind === "pick" ? { c: range(0, M.bars.length - 1).find((j) => !M.picks.includes(j)) } : sp.kind === "choose" ? { o: F.options(M, st).findIndex((o) => !o.ok) } : {}; const a = F.confirm(M, Object.assign({}, st, bad)), b = F.confirm(M, a.st), c = F.confirm(M, b.st), d = F.confirm(M, c.st); if (a.ev !== "no" || a.st.clean || b.ev !== "fix" || c.ev !== "ok" || d.ev !== (i + 1 < M.steps.length ? "step" : "done")) return false; st = d.st; if (d.ev === "step" && (st.tries !== 0 || st.cause)) return false; } return true; }));
+  t("FL-09 처음 상태와 가장 가까운 답", () => F.start(MODELS[4]).kd === 0 && F.start(MODELS[5]).f === 0 && F.answer(MODELS[3], F.start(MODELS[3])).s === -2 && F.answer(MODELS[3], at(MODELS[3], { s: 4 })).s === 3 && F.start(NEW[2]).s === 5 && F.start(NEW[3]).s === -2 && F.start(NEW[0]).s === 0);
+  t("FL-10 까닭의 갈래", () => { const code = (M, p) => F.grade(M, at(M, p)).code; return code(MODELS[0], { s: -1 }) === "by.dir" && code(MODELS[0], { s: 1 }) === "by.count" && code(MODELS[0], {}) === "by.stay" && code(MODELS[1], { s: -4 }) === "band.low" && F.grade(MODELS[1], at(MODELS[1], { s: -4 })).n === 2 && F.grade(MODELS[3], F.start(MODELS[3])).n === 4 && code(MODELS[4], { c: 0 }) === "pick.in"; });
+  t("FL-11 받아들이는 음이 여럿이면 가장 가까운 것", () => { const M = buildModel({ id: "x", ask: "fix", key: 0, base: 60, mel: "1 3 5 3", by: 2, steps: 1, opts: ["still", "ok", "flip"] }); return M.picks.join() === "1,3" && F.answer(M, F.start(M)).c === 1 && F.answer(M, at(M, { c: 2 })).c === 1 && F.answer(M, at(M, { c: 3 })).c === 3 && F.grade(M, at(M, { c: 3 })).ok && F.grade(M, at(M, { c: 0 })).code === "fix.same"; });
+  t("SG-04 조표 고르기: 보기와 잘못 읽히는 음", () => { const M = NEW[0], a = at(M, { step: 1, s: 2 }), g = (o) => F.grade(M, Object.assign({}, a, { o })); return F.options(M, a).map((o) => o.label + (o.ok ? "*" : "")).join() === "표 없음,♯ 2개*,♭ 2개" && g(0).code === "sig.still" && g(0).n === 4 && g(1).ok && g(2).code === "sig.off" && g(2).n === 6 && misread(M, 2).length === 0 && misread(M, 0).join() === "0,4,5,6"; });
+  t("SG-05 조표 고르기의 오선: 음표는 글자만큼, 조표는 고른 뒤에", () => { const M = NEW[0], pos = (s) => F.view(M, at(M, { s }), false).staff.notes.map((n) => n.pos).join(), sig = (p) => F.view(M, at(M, Object.assign({ step: 1, s: 2 }, p)), false).staff.sig; return pos(0) === "0,-1,-2,-1,0,0,0" && pos(1) === "1,0,-1,0,1,1,1" && pos(2) === "1,0,-1,0,1,1,1" && pos(3) === "2,1,0,1,2,2,2" && F.view(M, F.start(M), false).staff.sig === null && sig({}) === null && sig({ o: 0 }) === 0 && sig({ o: 1 }) === 2 && sig({ o: 2 }) === -2; });
+  t("SG-06 악보 수리: 덜 옮겨진 음과 조표", () => { const M = NEW[1], V0 = F.view(M, F.start(M), false), end = { step: 1, o: 2, phase: "ok" }, V1 = F.view(M, at(M, end), false); return M.picks.join() === "2" && M.cand.step.map(noteName).join(" ") === "D E F D" && V0.staff.sig === 0 && V0.staff.notes.map((n) => n.pos).join() === "-1,0,1,-1" && V0.bars.map((b) => b.m).join() === "62,64,65,62" && V0.frames[0].k === 0 && V0.bars.every((b) => b.label === "" && !b.mark) && V1.staff.sig === 2 && V1.staff.notes.map((n) => n.pos).join() === "-1,0,1,-1" && V1.bars.map((b) => b.m + ":" + b.label).join() === "62:1,64:2,66:3,62:1" && V1.frames[0].k === 2 && F.grade(M, at(M, { c: 2 })).ok && F.grade(M, at(M, { c: 1 })).code === "fix.same"; });
+  t("SG-07 표 고르기: 따라가는 것은 번호", () => { const M = NEW[2], g = (o) => F.grade(M, at(M, { o })), V = (o) => F.view(M, at(M, { o }), false).staff; return M.accAt === 1 && M.accWas === 1 && M.accSign === 0 && M.k2 === -1 && g(1).ok && g(0).code === "acc.same" && g(2).code === "acc.low" && g(2).n === 1 && V(null).notes[1].sign === "box" && V(1).notes[1].sign === 0 && V(null).sig === -1 && V(null).notes.map((n) => n.pos).join() === "5,4,5" && F.view(M, F.start(M), false).bars.map((b) => b.label).join() === "5,♯4,5" && buildModel({ id: "x", ask: "acc", key: 0, base: 60, mel: "5 #4 5", by: 7, moved: true }).accWas === 1; });
+  t("SG-08 가르기: 통째로 옮긴 것은 조옮김", () => { const M = NEW[3], o = F.options(M, F.start(M)); return o.map((x) => x.label + (x.ok ? "*" : "")).join() === "조바꿈,조옮김*" && F.grade(M, at(M, { o: 0 })).code === "which.turn" && F.options(MODELS[5], F.start(MODELS[5])).map((x) => x.label + (x.ok ? "*" : "")).join() === "조옮김,조바꿈*"; });
+  t("VW-11 카드의 덧붙임과 단계의 차례는 씨앗이 정한다", () => { const P = buildModel({ id: "x", ask: "turn", key: 0, base: 60, mel: "1 3 2 5", to: 1, base2: 67, mel2: "4 3 7, 1", do: "pick which", which: ["turn", "move"] }), plain = buildModel({ id: "x", ask: "move", key: 0, base: 60, mel: "1 2 3 1", by: 2 }); return F.card(MODELS[0], F.start(MODELS[0])).includes("이름") && F.card(NEW[0], F.start(NEW[0])).includes("오선") && F.card(plain, F.start(plain)) === "키를 2칸 올려 주세요." && P.steps.map((x) => x.kind).join() === "pick,choose" && P.steps[1].what === "which" && P.proofAt === 1 && F.check(P).length === 0 && F.view(P, at(P, { step: 1 }), false).frames.length === 1 && F.view(P, at(P, { step: 1, o: 0, phase: "ok" }), false).frames[1].k === 1; });
+  t("VW-05 가락과 틀이 함께 움직이고 원래 자리가 점선으로 남는다", () => all.filter((x) => x.M.split === null && !x.M.cand).every((x) => x.list.every((a) => { const V = F.view(x.M, a, false); return V.barShift === a.s && V.frames[0].shift === a.s && V.ghosts.length === (a.s === 0 ? 0 : x.M.bars.length) && V.bars.every((b, i) => b.label === roleText({ num: x.M.bars[i].num, alt: x.M.bars[i].alt })); })));
+  t("VW-06 까닭에 해당하는 막대만 표시한다", () => all.filter((x) => x.M.ask !== "fix").every((x) => x.list.every((a) => { const V = F.view(x.M, a, false), n = V.bars.filter((b) => b.mark).length, c = (a.cause && a.cause.code) || "", iF = x.M.steps.findIndex((s) => s.kind === "frame5"); if (c === "inst.off" || c === "f.out" || c.slice(0, 4) === "sig.") return n === a.cause.n && n > 0; if (c.slice(0, 4) === "acc.") return n === 1 && V.bars[x.M.accAt].mark; if (c === "band.high") return n === x.M.bars.filter((b) => b.m + a.s > x.M.band[1]).length && a.cause.n > 0; if (c === "band.low") return n === x.M.bars.filter((b) => b.m + a.s < x.M.band[0]).length && a.cause.n > 0; const found = x.M.ask === "turn" && (iF < 0 || a.step < iF) && !(iF < 0 && fin(x.M, a)) && (x.M.steps[a.step].kind !== "pick" || a.phase === "ok"); return n === (found ? 1 : 0); })));
+  t("VW-07 뒤쪽 틀은 손이 옮긴 대로 그린다", () => all.filter((x) => x.M.split !== null).every((x) => x.list.every((a) => { const V = F.view(x.M, a, false), M = x.M, iF = M.steps.findIndex((s) => s.kind === "frame5"); if (M.ask === "turn") { const framed = iF >= 0 ? a.step >= iF : fin(M, a), kd = iF >= 0 ? a.kd : M.k2; return framed ? V.frames[1].k === kd && V.gutR.map((g) => g.m).join() === range(M.lo, M.hi).filter((m) => inFrame(kd, m)).join() : V.frames.length === 1 && V.divider === null; } return V.frames[1].k === M.k && V.frames[1].shift === a.f && (M.steps[a.step].what === "which" ? V.gutR.length === 0 : V.gutR.map((g) => g.m).join() === range(M.lo, M.hi).filter((m) => inFrame(M.k, m - a.f)).join()); })));
+  t("VW-08 끝나기 전에는 뒤쪽 막대에 번호가 없다", () => all.filter((x) => x.M.split !== null).every((x) => x.list.every((a) => { const V = F.view(x.M, a, false), back = V.bars.filter((_, i) => x.M.bars[i].seg === 1); return fin(x.M, a) ? back.every((b) => /^[1-7]$/.test(b.label)) : back.every((b) => b.label === "" || b.label === "밖"); })));
+  t("VW-01 판단 전에는 뒤쪽 번호를 가린다", () => all.filter((x) => x.M.split !== null).every((x) => x.list.every((a) => fin(x.M, a) || F.view(x.M, a, false).gutR.every((g) => g.num === ""))));
+  t("VW-02 조 이름을 묻기 전에는 가린다", () => all[1].list.every((a) => (a.step === 1 && a.phase === "ok") || F.view(all[1].M, a, false).head === "□장조"));
+  t("VW-03 모든 장면의 막대가 창 안", () => all.every((x) => x.list.every((a) => { const V = F.view(x.M, a, false); return V.bars.every((b) => b.m + V.barShift >= x.M.lo && b.m + V.barShift <= x.M.hi) && V.ghosts.every((g) => g.m >= x.M.lo && g.m <= x.M.hi); })));
+  t("VW-04 모든 장면에 문구가 있다", () => all.every((x) => x.list.every((a) => F.msg(x.M, a).length > 0 && F.card(x.M, a).length > 0)));
+  t("VW-09 오선의 음표는 오선 창 안, 조표는 판단 전에 가린다", () => all.filter((x) => x.M.staff).every((x) => x.list.every((a) => { const S = F.view(x.M, a, false).staff, sp = x.M.steps[a.step]; if (!S || S.notes.length !== x.M.bars.length || !S.notes.every((n) => n.pos >= STAFF_LO && n.pos <= STAFF_HI)) return false; if (x.M.ask === "sig") return sp.what === "sig" && a.o !== null ? S.sig === F.options(x.M, a)[a.o].k : S.sig === null; if (x.M.ask === "acc") return S.sig === moveOf(x.M.k, a.s).k2 && (S.notes[x.M.accAt].sign === "box") === !(sp.what === "acc" && a.o !== null); return S.sig === (fin(x.M, a) ? x.M.k2 : sp.what === "sig" && a.o !== null ? F.options(x.M, a)[a.o].k : x.M.k); })));
+  t("VW-10 악보 수리: 찾은 뒤에 그 음에만 칸 수를 적는다", () => all.filter((x) => x.M.ask === "fix").every((x) => x.list.every((a) => { const V = F.view(x.M, a, false), M = x.M, found = a.step > 0 || a.phase === "ok"; if (fin(M, a)) return V.bars.every((b, i) => b.label === String(M.bars[i].num) && !b.mark && b.m === midiOf(M.cand.rigid[i])); return V.bars.every((b, i) => b.m === midiOf(M.cand.step[i]) && (b.label !== "") === (found && M.picks.includes(i))) && V.ghosts.length === M.bars.length; })));
+  t("AU-01 증거는 원래 가락, 그다음 옮긴 가락", () => { const p = F.sched(MODELS[1], at(MODELS[1], { s: -2 }), "proof"); return p.length === 14 && p[0].m === 60 && p[7].m === 58 && Math.abs(p[7].t - (8 * UNIT + GAP)) < 1e-9; });
+  t("AU-02 조바꿈은 끊지 않고 한 번에", () => { const p = F.sched(MODELS[4], F.start(MODELS[4]), "proof"); return p.length === 8 && p.map((x) => x.m).join() === "60,64,62,67,72,71,66,67" && Math.abs(p[7].t - 7 * UNIT) < 1e-9; });
+  t("AU-03 견주기의 증거와 긴 음 뒤의 자리", () => { const L = buildModel({ id: "x", ask: "move", key: 0, base: 60, mel: "1- 2 3--", by: 1 }); return F.sched(MODELS[2], F.start(MODELS[2]), "proof").map((x) => x.m).join() === "60,62,64,60,62,64,66,62" && F.sched(L, F.start(L), "now").map((x) => Math.round(x.t * 100)).join() === "0,68,102" && F.sched(MODELS[1], at(MODELS[1], { s: -2 }), "now").map((x) => x.m).join() === "58,58,65,65,67,67,65"; });
+  t("AU-04 악보 수리와 가르기의 소리", () => { const M = NEW[1], m = (list) => list.map((x) => x.m).join(); return m(F.sched(M, F.start(M), "now")) === "62,64,65,62" && m(F.sched(M, at(M, { step: 1, o: 2, phase: "ok" }), "now")) === "62,64,66,62" && m(F.sched(M, at(M, { step: 1, o: 2, phase: "ok" }), "proof")) === "60,62,64,60,62,64,66,62" && m(F.sched(NEW[3], F.start(NEW[3]), "now")) === "58,58,65,65,67,67,65" && m(F.sched(NEW[2], F.start(NEW[2]), "proof")) === "67,66,67,72,71,72" && F.pitches(MODELS[5], F.start(MODELS[5])).join() === "64,64,65,67,65,65,66,68"; });
+  return T;
+}
+
+// Pure product checks. Opening the test screen never changes stored progress.
+function runProductTests() {
+  const tests = [];
+  const check = (name, fn) => { try { tests.push({ name, ok: !!fn() }); } catch (_) { tests.push({ name, ok: false }); } };
+  check("DS-01 여덟 방의 첫 차례와 발견", () => ROOMS.every((room, i) => {
+    const q = Session.queue(i);
+    return q.length === room.jobs.length && q.at(-1).id === "S" + (i + 1) &&
+      q.slice(0, -1).every((item, j) => item.id === room.jobs[j].id && !item.again);
+  }));
+  check("DS-02 복습은 원래 순서로 한 번, 마감 곡은 마지막", () => ROOMS.every((room, i) => {
+    const marks = Object.fromEntries(room.jobs.slice(0, -1).map((job) => [job.id, "◐"]));
+    const q = Session.expand(Session.queue(i), marks, i);
+    return q.filter((item) => item.again).length === room.jobs.length - 1 &&
+      q.at(-1).id === room.jobs.at(-1).id && Session.expand(q, marks, i).length === q.length;
+  }));
+  check("DS-03 도장 경계 6/7과 7/8, 전곡 완료면 개방", () => ROOMS.every((room, i) => {
+    const threshold = Math.ceil(room.jobs.length * 0.8);
+    const marks = (n) => Object.fromEntries(room.jobs.map((job, j) => [job.id, j < n ? "●" : "◐"]));
+    const low = Session.finish(Store.fresh(), i, marks(threshold - 1)).rooms[room.id];
+    const high = Session.finish(Store.fresh(), i, marks(threshold)).rooms[room.id];
+    return low.done && !low.stamp && high.done && high.stamp;
+  }));
+  check("DS-04 최고 기록과 도장은 낮은 재도전 뒤에도 유지", () => {
+    const marks = (mark) => Object.fromEntries(ROOMS[0].jobs.map((job) => [job.id, mark]));
+    const best = Session.finish(Store.fresh(), 0, marks("●"));
+    const later = Session.finish(best, 0, marks("◐")).rooms.d0;
+    return later.best === 7 && later.stamp && later.plays === 2;
+  });
+  check("BK-01 복수 답의 실제 조만 받음", () => {
+    const M = RoomModels[1][1];
+    return M.valid.every((s) => Session.cardsFor(M, { s }).join() === [0, moveOf(0, s).k2].join());
+  });
+  check("BK-02 마지막 방까지 만나게 되는 조 11개", () =>
+    new Set(RoomModels.flat().flatMap((M) => (M.valid.length ? M.valid : [M.s0]).flatMap((s) => Session.cardsFor(M, { s })))).size === 11);
+  check("BK-03 E장조·D♭장조 카드의 첫 곡", () => Session.firstJob(4) === "d1-02" && Session.firstJob(-5) === "d7-01");
+  check("BK-04 까닭 9갈래와 미선택 제외", () => Session.families.length === 9 &&
+    Session.family("acc.high") === "임시표" && Session.family("which.move") === "가르기" && Session.family("opt.none") === null);
+  check("SN-01 발견 대본 32줄", () => Scenes.ids.length === 8 && Scenes.ids.every((id) => [0, 1, 2, 3].every((line) => {
+    const scene = Scenes.get(id, line);
+    return scene.text.length > 0 && scene.V.msg === scene.text && scene.V.bars.length > 0;
+  })));
+  check("SN-02 S2 조 이름 C→D♭→E♭", () =>
+    [0, 1, 2].map((line) => Scenes.get("S2", line).V.head).join() === "C장조,D♭장조,E♭장조");
+  check("SN-03 S4 수리 전 F, 뒤 F♯", () => {
+    const before = Scenes.get("S4", 1).V, after = Scenes.get("S4", 2).V;
+    return before.bars[2].m + before.barShift === 65 && after.bars[2].m + after.barShift === 66;
+  });
+  check("SN-04 S5의 표는 올림표·제자리표·제자리표", () =>
+    [0, 1, 2].map((i) => Scenes.get("S5", i).V.staff.notes[1].sign).join() === "1,0,0");
+  check("FS-01 자유 보기의 허용 조합은 창·오선 한도와 같음", () =>
+    FreeMelodies.every((_, mel) => range(-5, 5).every((key) => [false, true].every((staff) => {
+      const { M, valid } = makeFree({ mel, key, staff });
+      return valid === (M.needRows <= M.rows && (!staff || M.bars.every((b) => inStaff(b.n))));
+    }))));
+  check("SV-01 새 기록의 버전과 기본 설정", () => {
+    const a = Store.fresh(), b = Store.fresh();
+    a.cards.push(1);
+    return a.version === 1 && b.cards.length === 0 && a.resume === null && a.settings.help && a.settings.sound;
+  });
+  return tests;
+}
+
+// The test suite runs only on #test. Normal play starts immediately.
+wire();
+if (!history.state?.kmn) {
+  const initialHash = location.hash;
+  history.replaceState({ kmn: true }, "", "#map");
+  if (initialHash && initialHash !== "#map") history.pushState({ kmn: true }, "", initialHash);
+  else if (!initialHash) history.replaceState({ kmn: true }, "", location.pathname + location.search);
+}
+route();
+if (!Store.available()) $("storage-notice").hidden = false;
+window.__kmn = { App, F, G, ALL, SETS, RoomModels, ROOMS, Scenes, Session, Store, Sound,
+  setState, cur, act, confirm, listen, startRoom, checkpoint, advanceScene, makeFree, freeView, freeSchedule,
+  get tests() { return App.tests; } };
+</script>
+</body>
+</html>

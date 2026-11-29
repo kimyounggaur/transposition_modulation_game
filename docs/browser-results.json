@@ -1,0 +1,216 @@
+{
+  "bytes": 178275,
+  "sha256": "41246dc23035ed1c4a409ae2fe417cb2bf6602ef952f43e1bccc3512fef45f52",
+  "browser": "158.0.8127.0",
+  "pageTests": 78,
+  "layout": [
+    {
+      "rendered": 3214,
+      "staff": 546,
+      "discoveryLines": 32,
+      "maximumDiscoveryLines": 2,
+      "minimumRow": 17,
+      "minimumFont": 12,
+      "minimumButton": 44,
+      "issues": [],
+      "viewport": "320×568"
+    },
+    {
+      "rendered": 3214,
+      "staff": 546,
+      "discoveryLines": 32,
+      "maximumDiscoveryLines": 2,
+      "minimumRow": 15,
+      "minimumFont": 12,
+      "minimumButton": 44,
+      "issues": [],
+      "viewport": "320×545"
+    },
+    {
+      "rendered": 3214,
+      "staff": 546,
+      "discoveryLines": 32,
+      "maximumDiscoveryLines": 2,
+      "minimumRow": 21,
+      "minimumFont": 12,
+      "minimumButton": 44,
+      "issues": [],
+      "viewport": "360×640"
+    },
+    {
+      "rendered": 3214,
+      "staff": 546,
+      "discoveryLines": 32,
+      "maximumDiscoveryLines": 2,
+      "minimumRow": 23,
+      "minimumFont": 12,
+      "minimumButton": 44,
+      "issues": [],
+      "viewport": "390×664"
+    },
+    {
+      "rendered": 3214,
+      "staff": 546,
+      "discoveryLines": 32,
+      "maximumDiscoveryLines": 2,
+      "minimumRow": 24,
+      "minimumFont": 12,
+      "minimumButton": 44,
+      "issues": [],
+      "viewport": "390×844"
+    },
+    {
+      "rendered": 3214,
+      "staff": 546,
+      "discoveryLines": 32,
+      "maximumDiscoveryLines": 2,
+      "minimumRow": 24,
+      "minimumFont": 12,
+      "minimumButton": 44,
+      "issues": [],
+      "viewport": "430×932"
+    },
+    {
+      "rendered": 3214,
+      "staff": 546,
+      "discoveryLines": 32,
+      "maximumDiscoveryLines": 1,
+      "minimumRow": 19,
+      "minimumFont": 12,
+      "minimumButton": 44,
+      "issues": [],
+      "viewport": "800×600"
+    }
+  ],
+  "paths": [
+    {
+      "viewport": "320×545",
+      "strategy": "clean",
+      "method": "touch",
+      "storage": "available",
+      "judgments": 97,
+      "cleanAnswers": 97,
+      "corrections": 0,
+      "songs": 58,
+      "reviewSongs": 0,
+      "rooms": 8,
+      "discoveries": 8,
+      "spike": {
+        "songs": 10,
+        "judgments": 16
+      }
+    },
+    {
+      "viewport": "320×545",
+      "strategy": "assisted",
+      "method": "touch",
+      "storage": "available",
+      "judgments": 180,
+      "cleanAnswers": 0,
+      "corrections": 180,
+      "songs": 108,
+      "reviewSongs": 50,
+      "rooms": 8,
+      "discoveries": 8,
+      "spike": {
+        "songs": 10,
+        "judgments": 16
+      }
+    },
+    {
+      "viewport": "360×640",
+      "strategy": "clean",
+      "method": "touch",
+      "storage": "available",
+      "judgments": 97,
+      "cleanAnswers": 97,
+      "corrections": 0,
+      "songs": 58,
+      "reviewSongs": 0,
+      "rooms": 8,
+      "discoveries": 8,
+      "spike": {
+        "songs": 10,
+        "judgments": 16
+      }
+    },
+    {
+      "viewport": "360×640",
+      "strategy": "clean",
+      "method": "keyboard",
+      "storage": "available",
+      "judgments": 97,
+      "cleanAnswers": 97,
+      "corrections": 0,
+      "songs": 58,
+      "reviewSongs": 0,
+      "rooms": 8,
+      "discoveries": 8,
+      "spike": {
+        "songs": 10,
+        "judgments": 16
+      }
+    },
+    {
+      "viewport": "360×640",
+      "strategy": "assisted",
+      "method": "keyboard",
+      "storage": "available",
+      "judgments": 180,
+      "cleanAnswers": 0,
+      "corrections": 180,
+      "songs": 108,
+      "reviewSongs": 50,
+      "rooms": 8,
+      "discoveries": 8,
+      "spike": {
+        "songs": 10,
+        "judgments": 16
+      }
+    },
+    {
+      "viewport": "360×640",
+      "strategy": "assisted",
+      "method": "touch",
+      "storage": "available",
+      "judgments": 180,
+      "cleanAnswers": 0,
+      "corrections": 180,
+      "songs": 108,
+      "reviewSongs": 50,
+      "rooms": 8,
+      "discoveries": 8,
+      "spike": {
+        "songs": 10,
+        "judgments": 16
+      }
+    },
+    {
+      "viewport": "320×545",
+      "strategy": "assisted",
+      "method": "touch",
+      "storage": "blocked",
+      "judgments": 180,
+      "cleanAnswers": 0,
+      "corrections": 180,
+      "songs": 108,
+      "reviewSongs": 50,
+      "rooms": 8,
+      "discoveries": 8,
+      "spike": {
+        "songs": 10,
+        "judgments": 16
+      }
+    }
+  ],
+  "free": {
+    "draws": 14436,
+    "sixSharps": 1092,
+    "minBar": 20.3,
+    "minSigGap": 8.1,
+    "issues": []
+  },
+  "status": "pass",
+  "errors": [],
+  "requests": []
+}

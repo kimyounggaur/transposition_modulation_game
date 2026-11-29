@@ -1,0 +1,13 @@
+{
+  "name": "key-match-karaoke",
+  "version": "1.0.0",
+  "private": true,
+  "description": "조옮김과 조바꿈을 배우는 키 맞춤 노래방",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tools/test-engine.mjs && node --test tools/test-store.mjs tools/test-scenes.mjs tools/test-audio.mjs",
+    "test:mutation": "node tools/mutate.mjs",
+    "test:browser": "node tools/build.mjs && node tools/check.mjs",
+    "build:reference": "node tools/build.mjs --reference"
+  }
+}

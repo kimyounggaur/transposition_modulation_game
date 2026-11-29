@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>키 맞춤 노래방</title>
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<section id="screen-view" aria-label="키 맞춤 노래방"></section>
+<div id="app" hidden>
+<header id="hud">
+<span id="hud-prog" class="hud-t"></span>
+<span id="hud-rec" class="hud-t"></span>
+<button id="hud-test" type="button" aria-label="방 지도로 나가기"></button>
+<button id="snd" type="button">소리 켜기</button>
+</header>
+<section id="card"><p id="ask"><span id="tag"></span><span id="ask-t"></span></p></section>
+<main id="stage-wrap">
+<svg id="stage" tabindex="0" role="img" aria-labelledby="stage-desc">
+<title id="stage-desc">세로는 음높이, 가로는 시간인 격자. 밝은 줄이 조의 일곱 음이고 막대가 가락이다. 오선 방식에서는 그 위에 같은 가락의 악보가 놓인다.</title>
+<defs><clipPath id="clip"><rect id="clip-r"></rect></clipPath></defs>
+<g id="l-staff"></g>
+<g id="l-bg"></g>
+<g clip-path="url(#clip)"><g id="l-fr0" class="slide"></g><g id="l-fr1" class="slide"></g></g>
+<g id="l-gut"></g>
+<g id="l-deco"></g>
+<g clip-path="url(#clip)"><g id="l-ghost"></g><g id="l-bars" class="slide"></g></g>
+<g id="l-over"></g>
+</svg>
+<div id="panel" hidden>
+<p class="panel-t">곡 고르기</p>
+<div id="sets"></div>
+<p class="panel-t">자가검사</p>
+<pre id="tests"></pre>
+</div>
+</main>
+<section id="read"><p id="msg" aria-live="polite"></p><button id="listen" type="button">듣기</button></section>
+<footer id="ctl">
+<div id="ops">
+<button id="op-a" type="button"></button><button id="op-b" type="button"></button>
+<button id="opt-0" type="button"></button><button id="opt-1" type="button"></button><button id="opt-2" type="button"></button>
+</div>
+<button id="main" type="button">확정</button>
+</footer>
+</div>
+<p id="storage-notice" role="status" hidden>이 기기에서는 기록이 남지 않아요.</p>
+<div id="low" role="status">화면이 낮아요. 폰을 세로로 세워 주세요.</div>
+<script>
+"use strict";
+/*SCRIPT*/
+</script>
+</body>
+</html>
