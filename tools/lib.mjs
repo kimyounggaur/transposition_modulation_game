@@ -7,18 +7,18 @@ import { createHash } from "node:crypto";
 export const root = fileURLToPath(new URL("../", import.meta.url));
 export const read = (path) => readFileSync(join(root, path), "utf8");
 export const sha256 = (input) => createHash("sha256").update(input).digest("hex");
-const sections = ["theory", "flow", "seeds", "scenes", "store", "state", "view", "screens", "audio", "run", "tests", "product-tests", "boot"];
+const sections = ["theory", "flow", "seeds", "scenes", "store", "state", "view", "assets", "screens", "audio", "viewer", "run", "tests", "product-tests", "boot"];
 const withoutFinalLF = (s) => s.replace(/\n+$/, "");
 
 export function compose({ overrides = {}, reference = false } = {}) {
   const files = reference ? referenceFiles() : Object.fromEntries(
-    ["shell.html", "style.css", "product.css", ...sections.map((s) => s + ".js")]
+    ["shell.html", "style.css", "product.css", "remaster.css", ...sections.map((s) => s + ".js")]
       .map((path) => [path, read("src/" + path)])
   );
   Object.assign(files, overrides);
   const scripts = reference ? ["theory", "flow", "seeds", "state", "view", "audio", "run", "tests", "boot"] : sections;
   const js = scripts.map((section) => withoutFinalLF(files[section + ".js"])).join("\n\n");
-  const css = [files["style.css"], files["product.css"]].filter(Boolean).map(withoutFinalLF).join("\n\n");
+  const css = [files["style.css"], files["product.css"], files["remaster.css"]].filter(Boolean).map(withoutFinalLF).join("\n\n");
   const shell = files["shell.html"];
   if (shell.split("/*STYLE*/").length !== 2 || shell.split("/*SCRIPT*/").length !== 2) throw new Error("shell needs one CSS and one JS placeholder");
   return withoutFinalLF(shell.replace("/*STYLE*/", () => css).replace("/*SCRIPT*/", () => js)) + "\n";

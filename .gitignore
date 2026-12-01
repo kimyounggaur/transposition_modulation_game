@@ -1,2 +1,5 @@
 node_modules/
 out-reference/
+out/assets/
+assets/models/
+assets/vendor/model-viewer.min.js

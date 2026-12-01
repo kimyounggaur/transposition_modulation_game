@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>키 맞춤 노래방</title>
+<meta name="description" content="손님에게 맞는 키로 가락을 옮기며 조옮김과 조바꿈을 배우는 음악 게임. 여덟 방과 입체 노래방 무대를 만나 보세요.">
+<meta name="theme-color" content="#142a30">
 <style>
 :root { --bg:#11131a; --panel:#181b25; --ink:#f3f4f8; --ink2:#b7bdcf; --hair:#2c3144; --unlit:#141722; --lit:#53639c; --tonic:#7df0cf; --tonrow:#267a70; --bar:#ffd866; --barink:#1a1a1a; --out:#ff9a8f; --ghost:#d5daea; --btn:#232838; --btnline:#6470a3; --sel:#3b4670; --paper:#f1ede2; --sink:#1b1b1f; --smark:#b3261e; --scur:#bfe6dc; }
 * { box-sizing: border-box; }
@@ -295,6 +297,416 @@ body {
 .free-setup .primary:disabled { cursor:default; background:#67616a; color:#eff0f2; border-color:#8a8392; }
 .free-fields :is(input,select):focus-visible { outline:2px solid var(--tonic); outline-offset:2px; }
 .km-sr { position:absolute; height:1px; width:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
+
+/* The rendered miniatures share the original rooms' colors and visible learning cues. */
+:root {
+  --studio-night:#101d23;
+  --studio-panel:#1a2c33;
+  --studio-brass:#d5b985;
+  --studio-mint:#b6e8cf;
+  --studio-ivory:#fff3dd;
+}
+body {
+  background:radial-gradient(ellipse at 50% 0,#2a4146 0,#17272d 46%,#10181e 100%);
+}
+#screen-view { width:min(100%,1080px); }
+#app { max-width:760px; }
+.km-page {
+  background:radial-gradient(ellipse at 72% 0,#29414755,transparent 48%),linear-gradient(155deg,#1c2c33,#142028 74%);
+  padding:clamp(14px,3vw,30px);
+  color:var(--studio-ivory);
+}
+.km-page h1 { letter-spacing:-.055em; }
+.km-page h2,.km-page h3 { letter-spacing:-.045em; }
+.km-render { display:block; object-fit:contain; max-width:100%; user-select:none; -webkit-user-drag:none; }
+.km-art { display:block; position:relative; min-width:0; }
+.km-art > .km-render { width:100%; height:100%; object-fit:contain; }
+.km-art-fallback { display:grid; place-items:center; min-height:0; max-height:100%; padding:4px; color:#f5ead0; background:#273b40; border:1px solid #b7a16d; border-radius:8px; font-size:12px; line-height:1.3; }
+.km-art-fallback[hidden],.km-render[hidden] { display:none; }
+.km-button {
+  color:#f8f2e8;
+  background:linear-gradient(#29424a,#21363e);
+  border-color:#587078;
+  border-radius:11px;
+  box-shadow:inset 0 1px #ffffff0a,0 2px 4px #07121722;
+  transition:background-color .15s,border-color .15s,box-shadow .15s;
+}
+.km-button:focus-visible,.km-room:focus-visible { outline:3px solid #b6e8cf; outline-offset:3px; }
+.km-primary {
+  color:#1b2728;
+  background:linear-gradient(110deg,#f4da9b,#e1c389);
+  border-color:#f6d99e;
+  box-shadow:inset 0 1px #fff8dd88,0 3px #9b7d49,0 6px 15px #08121944;
+}
+.km-secondary { background:linear-gradient(135deg,#2d464d,#23373f); }
+.km-bar,.km-marquee { border-color:#6c766247; }
+.km-counter { color:#b5c9c6; font-size:13px; }
+.km-back,.km-sound,.km-quiet { background:#15272c80; border-color:#667f7c88; }
+.km-title {
+  background:radial-gradient(ellipse at 63% 32%,#35585866,transparent 58%),linear-gradient(150deg,#1d333a,#13232a 77%);
+  padding:clamp(18px,4vw,36px);
+}
+.km-title::before {
+  opacity:.15;
+  background:repeating-linear-gradient(90deg,transparent,transparent 55px,#9ba698 56px,transparent 57px);
+  mask-image:linear-gradient(black,transparent 90%);
+}
+.km-brand {
+  background:linear-gradient(135deg,#315e56,#244139);
+  border-color:#9cbba5;
+  border-radius:13px;
+  box-shadow:inset 0 0 0 3px #152b2580;
+  color:#d7ead5;
+  transform:none;
+}
+.km-marquee { padding-bottom:13px; }
+.km-title-body { gap:clamp(12px,2.1vh,22px); }
+.km-art-window {
+  display:grid;
+  align-items:center;
+  justify-items:center;
+  min-height:100px;
+  max-height:45dvh;
+  overflow:visible;
+  background:radial-gradient(ellipse at 50% 80%,#698d7630,transparent 60%);
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+.km-stage-art {
+  width:100%; height:43dvh; max-height:43dvh;
+  object-fit:contain;
+  filter:drop-shadow(0 17px 14px #04131566);
+}
+.km-hero-model {
+  position:absolute;
+  right:0; bottom:3px;
+  min-height:44px;
+  padding:0 12px;
+  color:#e2eee4;
+  background:#173137ec;
+  border:1px solid #b2c4a777;
+  border-radius:10px;
+  box-shadow:0 3px 10px #06151755;
+  font-size:13px;
+}
+.km-title h1 {
+  color:var(--studio-ivory);
+  font-size:clamp(42px,9.5vw,66px);
+  font-weight:850;
+  line-height:1.08;
+  letter-spacing:-.08em;
+}
+.km-title h1 em { color:var(--studio-mint); }
+.km-title p { max-width:29em; color:#c3d4cf; }
+.km-title-actions { gap:12px; }
+.km-title-actions .km-button { min-height:54px; }
+.km-map { gap:11px; }
+.km-map-header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.km-map-header .km-button { flex:none; min-height:44px; font-size:13px; }
+.km-map .km-bar { min-height:47px; }
+.km-resume .km-button { background:linear-gradient(110deg,#294b45,#223c39); border-color:#719b8d; }
+.km-rooms {
+  gap:10px;
+  grid-template-rows:repeat(4,minmax(82px,1fr));
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#68817a transparent;
+  padding:3px;
+  margin:-3px;
+}
+.km-room {
+  grid-template-columns:minmax(60px,.95fr) minmax(0,1fr);
+  align-content:center;
+  gap:3px 5px;
+  padding:9px 8px 8px;
+  min-height:82px;
+  border:1px solid #6f837277;
+  border-radius:14px;
+  background:radial-gradient(ellipse at 15% 70%,#708b6530,transparent 75%),linear-gradient(145deg,#2b4044,#213139);
+  box-shadow:inset 0 1px #f5ead918,0 4px 8px #06111633;
+  isolation:isolate;
+}
+.km-room::after {
+  content:"";
+  position:absolute;
+  inset:3px;
+  border:1px solid #c9be9620;
+  border-radius:10px;
+  pointer-events:none;
+  z-index:-1;
+}
+.km-room-open { border-color:#a9c4a999; background:radial-gradient(ellipse at 15% 60%,#729b7350,transparent 78%),linear-gradient(140deg,#304a46,#223638); }
+.km-room:disabled { color:#e2e7e1; }
+.km-room-lock { background:linear-gradient(145deg,#25353d,#1d2c34); border-color:#53666b88; }
+.km-room-lock .km-door,.km-room-lock .km-guest { filter:saturate(.72) brightness(.88); }
+.km-room-art,.km-room-visual {
+  position:relative;
+  display:block;
+  grid-row:1/3;
+  width:100%;
+  height:clamp(65px,10dvh,100px);
+  align-self:center;
+  overflow:visible;
+}
+.km-room-art .km-door,.km-room-visual .km-door {
+  position:absolute; inset:auto auto 0 -5%;
+  width:79%; height:100%;
+  object-fit:contain;
+  filter:drop-shadow(0 3px 2px #08191b55);
+}
+.km-room-art .km-guest,.km-room-visual .km-guest {
+  position:absolute; inset:auto -8% -1px auto;
+  width:56%; height:84%;
+  object-fit:contain;
+  filter:drop-shadow(0 3px 2px #08191b55);
+}
+.km-room-art .km-stamp,.km-room-visual .km-stamp { position:absolute; right:-3px; bottom:-3px; width:29px; height:29px; z-index:1; transform:rotate(-8deg); }
+.km-room-text { align-self:end; gap:4px; }
+.km-room-text small { font-size:12px; color:var(--room-tone,#b6e8cf); }
+.km-room-text strong { color:#faf2e1; font-size:clamp(14px,3.3vw,17px); line-height:1.25; letter-spacing:-.055em; }
+.km-room-status {
+  grid-column:2;
+  align-self:start;
+  font-size:12px;
+  line-height:1.35;
+  color:#c0d0cb;
+  letter-spacing:-.04em;
+}
+.km-room-status .km-icon { flex:none; }
+.km-map-nav { gap:8px; padding-top:3px; }
+.km-map-nav .km-button { font-size:14px; min-height:46px; }
+.km-key { padding:12px; gap:6px; border-color:#79988b77; background:linear-gradient(145deg,#263f3d,#1d3036); }
+.km-key-art { display:block; width:100%; margin:0 0 3px; background:transparent; border:0; padding:0; min-height:0; }
+.km-key-art .km-render,.km-key-art img { display:block; width:100%; height:auto; object-fit:contain; filter:drop-shadow(0 4px 4px #03131655); }
+.km-key .km-card-frame { opacity:.13; }
+.km-key h3 { color:#f6efde; }
+.km-key h3 small { color:#b9d3c8; }
+.km-key span,.km-key small { font-size:12px; line-height:1.5; }
+.km-key-study { margin-top:auto; padding-top:3px; }
+.km-key-study > summary {
+  display:list-item;
+  min-height:44px;
+  padding:12px 7px;
+  color:#cfdfd2;
+  background:#152a2d;
+  border:1px solid #617c7377;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:12px;
+  line-height:1.5;
+}
+.km-key-study > summary:focus-visible { outline:2px solid #b6e8cf; outline-offset:2px; }
+.km-key-study[open] > summary { margin-bottom:5px; }
+.km-key-back {
+  display:block;
+  width:100%; height:auto;
+  max-height:190px;
+  object-fit:contain;
+  margin:0;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+}
+.km-key-locked { min-height:145px; background:radial-gradient(ellipse at 50% 20%,#2b4546,#1b2b33); border-color:#4d6568; }
+.km-key-locked .km-card-frame { opacity:.3; }
+.km-book-scroll { padding-bottom:24px; }
+.km-book-scroll h2 { color:#f9ecd2; }
+.km-discovery { border-color:#5e7b75; font-size:13px; }
+.km-discovery:disabled { background:#1e3037; color:#aabeb9; }
+.km-terms dt,.km-terms dd { border-color:#50655c80; }
+.km-terms dd { color:var(--studio-mint); }
+.km-switch { background:linear-gradient(135deg,#243b41,#1c3037); border-color:#5a746e; }
+.km-switch small { color:#bacdc6; }
+.km-guide-figure { background:linear-gradient(140deg,#2d4349,#1b3039); border-color:#70857a; }
+.km-guide-body p,.km-reset p { color:#d0dbd2; }
+.km-remote-guide { display:flex; align-items:center; justify-content:center; gap:clamp(10px,3vw,25px); width:100%; max-width:500px; }
+.km-guide-remote { flex:none; width:min(44vw,210px); height:min(30dvh,225px); }
+.km-remote-guide .km-button { max-width:150px; font-size:14px; padding:8px 14px; line-height:1.5; }
+.km-result-head { gap:16px; min-height:120px; }
+.km-result-head .km-guest { width:90px; height:132px; object-fit:contain; filter:drop-shadow(0 6px 7px #04121755); }
+.km-result-head .km-stamp { width:68px; height:68px; }
+.km-result-head p { color:#c5d3cc; }
+.km-result-info { padding:14px; border:1px solid #5b776d77; border-radius:12px; background:#1e3439; }
+.km-result-info p { color:#cbd8d2; line-height:1.5; }
+.km-result-info b { color:#f7edd8; }
+.km-marks { background:#183036; border-color:#5d8074; }
+.km-mark small { color:#b9ccc4; }
+.km-mark b { color:#f0d696; }
+.free-setup { background:radial-gradient(ellipse at 80% 0,#35585166,transparent 70%),linear-gradient(145deg,#223b41,#15262e); }
+.free-fields label { background:#243c43; border-color:#5b7875; }
+.free-fields select { background:#1b3039; border-color:#6e8c82; }
+.free-setup .primary { background:linear-gradient(110deg,#f4da9b,#e1c389); border-color:#f6d99e; color:#1d2b29; }
+#app { background:#14232b; }
+#hud { background:linear-gradient(#294047,#21343d); border-bottom-color:#7b8a7077; }
+#hud-prog { color:#f7ead0; }
+#hud-rec { color:#b5d4c6; }
+#snd,#hud-test { background:#1b3038; border-color:#6e857b55; }
+#card {
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:linear-gradient(90deg,#223a3f,#1d3039);
+  border-top-color:#405d5880;
+  padding:5px 12px;
+}
+#card #ask { flex:1; min-width:0; color:#f5eddf; }
+#card .km-lesson-model {
+  display:block; flex:none;
+  width:45px; height:44px; min-height:44px;
+  padding:0; border:0;
+  background:transparent;
+  border-radius:6px;
+  align-self:center;
+}
+#card .km-lesson-model > .km-art { width:100%; height:100%; }
+#card .km-lesson-guest,#card .km-lesson-prop { object-fit:contain; }
+#tag { color:#c9dfd2; border-color:#75958a88; background:#284943; }
+/* The SVG measures this box directly; the surround must not change its viewport. */
+#stage-wrap {
+  background:#14232d;
+  border:0;
+  padding:0;
+  margin:0;
+  border-radius:9px;
+  box-shadow:0 -1px #8e9c8f66,0 2px #0c1c23;
+}
+#stage-wrap::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  border-radius:inherit;
+  pointer-events:none;
+  box-shadow:inset 0 0 0 2px #90a09655,inset 0 0 0 4px #213f4422;
+}
+#stage { background:#121f2b; }
+#read { background:#1b3038; border-top:1px solid #647d6e77; }
+#listen { background:#28453f; border-color:#83a18a; color:#e1eede; }
+#msg { color:#e8eadd; }
+#ctl {
+  background:linear-gradient(#233b42,#192d35);
+  border-top:1px solid #6e84705e;
+  box-shadow:inset 0 1px #c7d3b31a;
+}
+#ops button { color:#f0f0e3; background:linear-gradient(#354f54,#2a4149); border-color:#708a82; box-shadow:0 2px #0b2027; }
+#ops button.is-on { background:#48665f; border-color:#f2d99f; }
+#main { color:#1b2829; background:linear-gradient(110deg,#f4da9b,#e1c389); border-color:#f1d69d; box-shadow:inset 0 -3px #bb985d; }
+#main:disabled { background:#647269; color:#eff1e9; border-color:#7d9585; box-shadow:none; }
+#panel { background:#182c34; }
+#sets button { background:#29454a; border-color:#718e82; }
+@media (hover:hover) {
+  .km-button:not(:disabled):hover { border-color:#a8c2af; background:#344f55; }
+  .km-primary:not(:disabled):hover { background:#f4d99d; border-color:#fff0bb; }
+  .km-room-open:hover { border-color:#d8dfbd; box-shadow:inset 0 1px #ffffe633,0 5px 17px #03121666; }
+}
+@media (min-width:600px) {
+  #screen-view,#app { border-left:1px solid #687e7044; border-right:1px solid #687e7044; box-shadow:0 0 70px #07121888; }
+  .km-page { gap:18px; }
+  .km-keys { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+  .km-key { padding:14px; }
+  .km-room-text strong { font-size:18px; }
+  .km-room-status { font-size:12px; }
+  #app { --card:66px; }
+  #card .km-lesson-model { width:58px; height:56px; }
+  #card #ask { font-size:16px; line-height:1.5; }
+}
+@media (min-width:800px) {
+  .km-title-body { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); grid-template-rows:auto auto; column-gap:35px; align-content:center; }
+  .km-title-body .km-art-window { grid-column:1; grid-row:1/3; width:100%; height:min(63dvh,530px); max-height:63dvh; }
+  .km-stage-art { height:100%; max-height:60dvh; }
+  .km-title h1 { grid-column:2; align-self:end; font-size:clamp(56px,6vw,78px); }
+  .km-title p { grid-column:2; align-self:start; font-size:18px; }
+  .km-title-actions { width:calc((100% - 35px)/2.35); margin-left:auto; }
+  .km-rooms { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(180px,1fr)); gap:16px; }
+  .km-room { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(105px,1fr) auto auto; align-content:stretch; gap:7px; padding:14px; }
+  .km-room-art,.km-room-visual { grid-row:auto; height:100%; min-height:105px; max-height:235px; }
+  .km-room-art .km-door,.km-room-visual .km-door { left:0; width:75%; }
+  .km-room-art .km-guest,.km-room-visual .km-guest { right:0; width:48%; height:89%; }
+  .km-room-art .km-stamp,.km-room-visual .km-stamp { width:40px; height:40px; right:2px; bottom:0; }
+  .km-room-text { flex-direction:row; align-items:baseline; gap:8px; }
+  .km-room-status { grid-column:1; font-size:13px; }
+  .km-room-text small { font-size:13px; }
+  .km-room-text strong { font-size:20px; }
+  .km-map-nav { max-width:540px; width:100%; align-self:center; }
+  .km-discoveries { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .km-book-scroll { padding-right:5px; }
+  .km-result { padding-inline:clamp(35px,10vw,130px); }
+  .km-result-head { min-height:180px; }
+  .km-result-head .km-guest { width:135px; height:190px; }
+  .km-result-head .km-stamp { width:92px; height:92px; }
+  .km-result-info { padding:22px; gap:15px; }
+}
+@media (max-width:365px) {
+  .km-page { padding:13px; gap:11px; }
+  .km-map { gap:8px; }
+  .km-map .km-bar { padding-bottom:6px; }
+  .km-map .km-bar h1 { font-size:23px; }
+  .km-map .km-counter { font-size:11px; }
+  .km-rooms { gap:7px; }
+  .km-room { padding:7px 6px; gap:3px; grid-template-columns:minmax(51px,.95fr) minmax(0,1fr); }
+  .km-room-art,.km-room-visual { height:65px; }
+  .km-room-text strong { font-size:14px; }
+  .km-room-text small { font-size:11px; }
+  .km-room-status { font-size:12px; letter-spacing:-.06em; }
+  .km-room-status .km-icon { width:11px; height:11px; }
+  .km-map-nav .km-button { font-size:13px; gap:4px; }
+  .km-title h1 { font-size:39px; }
+  .km-title p { font-size:14px; }
+  .km-title-actions .km-button { min-height:49px; }
+  .km-key { padding:9px; }
+  .km-key h3 { font-size:15px; }
+  .km-result-head .km-guest { width:70px; height:108px; }
+  .km-result-head .km-stamp { width:50px; height:50px; }
+  #card { padding-inline:8px; gap:5px; }
+  #card .km-lesson-model { width:44px; height:44px; }
+}
+@media (max-height:650px) {
+  .km-title-body { gap:10px; }
+  .km-art-window { max-height:35dvh; }
+  .km-stage-art { height:33dvh; max-height:33dvh; }
+  .km-guide-remote { height:min(27dvh,180px); }
+  .km-title h1 { font-size:clamp(37px,8.5vw,58px); }
+  .km-title-actions { padding-top:0; }
+  .km-page { gap:10px; padding-block:12px; }
+  .km-map { gap:8px; }
+  .km-rooms { row-gap:7px; }
+  .km-room { padding-block:6px; }
+  .km-room-art,.km-room-visual { max-height:78px; }
+  .km-result-head { min-height:90px; }
+  .km-result-head .km-guest { height:104px; }
+  .km-result-info { padding:10px; gap:7px; }
+  #stage-wrap { border-radius:8px; }
+}
+@media (min-width:800px) and (max-height:650px) {
+  .km-title-body .km-art-window { height:52dvh; max-height:52dvh; }
+  .km-stage-art { height:100%; max-height:50dvh; }
+  .km-room-art,.km-room-visual { max-height:138px; }
+  .km-rooms { grid-template-rows:repeat(2,minmax(145px,1fr)); gap:10px; }
+  .km-room { padding:10px; gap:5px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .km-button,.km-room,.km-render { transition:none; animation:none; }
+}
+
+/* A full instruction remains visible beside the portrait on narrow phones. */
+#app { grid-template-rows:44px auto minmax(0,1fr) 44px 126px; }
+#card { min-height:var(--card,56px); overflow:visible; }
+#card #ask { padding-block:3px; }
+
+@media (max-width:799px) and (min-height:700px) {
+  .km-room { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(64px,1fr) auto auto; gap:4px; padding:10px; }
+  .km-room-visual { grid-row:auto; height:100%; min-height:64px; max-height:107px; }
+  .km-room-text { flex-direction:row; align-items:baseline; gap:7px; }
+  .km-room-text strong { font-size:15px; }
+  .km-room-status { grid-column:1; font-size:12px; }
+  .km-room-visual .km-door { left:0; width:76%; }
+  .km-room-visual .km-guest { right:0; width:50%; height:87%; }
+}
+.km-art-fallback { display:grid;place-items:center;padding:8px;color:#f5ead0;background:#273b40;border-radius:8px;font-size:13px; }
+.km-art-fallback[hidden] { display:none; }
 </style>
 </head>
 <body>
@@ -306,7 +718,7 @@ body {
 <button id="hud-test" type="button" aria-label="방 지도로 나가기"></button>
 <button id="snd" type="button">소리 켜기</button>
 </header>
-<section id="card"><p id="ask"><span id="tag"></span><span id="ask-t"></span></p></section>
+<section id="card"><button type="button" id="lesson-guest" class="km-lesson-model" aria-label="손님 입체로 보기" hidden></button><p id="ask"><span id="tag"></span><span id="ask-t"></span></p><button type="button" id="lesson-prop" class="km-lesson-model" hidden></button></section>
 <main id="stage-wrap">
 <svg id="stage" tabindex="0" role="img" aria-labelledby="stage-desc">
 <title id="stage-desc">세로는 음높이, 가로는 시간인 격자. 밝은 줄이 조의 일곱 음이고 막대가 가락이다. 오선 방식에서는 그 위에 같은 가락의 악보가 놓인다.</title>
@@ -1503,6 +1915,26 @@ function render() {
     V.ops = { kind: "two", a: "앞 문장", b: "" };
   } else if (App.screen === "free") ({ M, V } = freeView());
   else { M = cur(); V = productView(M, App.st); }
+  // Lay out the request before measuring the SVG so long instructions can grow.
+  say("tag", V.tag); say("ask-t", V.card);
+  const guest = $("lesson-guest"), prop = $("lesson-prop");
+  const room = App.screen === "free" ? null : App.devModel ? Number(M.id.match(/^d([0-7])-/)?.[1] || App.room) :
+    App.sceneReplay ? Number(App.sceneId.slice(1)) - 1 : App.room;
+  const guestId = room === null ? "" : "guest_" + String(room).padStart(2, "0");
+  guest.hidden = !guestId;
+  if (guestId && guest.dataset.model !== guestId) {
+    guest.dataset.model = guestId;
+    guest.innerHTML = Art.image(guestId, "km-lesson-guest");
+    guest.setAttribute("aria-label", Art.label(guestId) + " 입체로 보기");
+  }
+  const propId = M.inst ? (M.inst.name === "핸드벨" ? "inst_handbells" : "inst_kalimba") :
+    M.staff ? "prop_scorestand" : "prop_remote";
+  if (prop.dataset.model !== propId) {
+    prop.dataset.model = propId;
+    prop.innerHTML = Art.image(propId, "km-lesson-prop");
+    prop.setAttribute("aria-label", Art.label(propId) + " 입체로 보기");
+  }
+  prop.hidden = false;
   const box = $("stage-wrap").getBoundingClientRect();
   if (Math.floor(box.width) !== G.w || Math.floor(box.height) !== G.h || M.cols !== G.cols ||
       M.rows !== G.rows || M.staff !== G.staff || G.free !== (App.screen === "free") || G.freeBack !== !!App.free?.back) {
@@ -1520,7 +1952,7 @@ function render() {
   $("hud-rec").setAttribute("aria-label", spoken($("hud-rec").textContent));
   say("hud-test", App.screen === "free" ? "선택" : App.sceneReplay ? "기록" : "나가기");
   say("snd", App.sound !== "on" ? "소리 켜기" : App.muted ? "소리 꺼짐" : "소리 켜짐");
-  say("tag", V.tag); say("ask-t", V.card); say("msg", V.msg); say("main", V.main);
+  say("msg", V.msg); say("main", V.main);
   const two = V.ops.kind === "two";
   ["op-a", "op-b"].forEach((id, i) => {
     $(id).hidden = !two || (App.screen === "scene" && i === 1);
@@ -1557,6 +1989,50 @@ function render() {
   say("stage-desc", spoken(description));
 }
 
+// The modeled collection uses the same room and circle-of-fifths order as the lesson data.
+const Art = (() => {
+  const roomNames = ["같은 노래", "키 맞춤", "악기 손님", "악보로 옮기기", "표의 번역", "곡 안에서", "가까운 조", "후렴의 키 올림"];
+  const keyIds = ["d_flat", "a_flat", "e_flat", "b_flat", "f", "c", "g", "d", "a", "e", "b"];
+  const keyNames = ["D♭장조", "A♭장조", "E♭장조", "B♭장조", "F장조", "C장조", "G장조", "D장조", "A장조", "E장조", "B장조"];
+  const entries = [
+    ...roomNames.map((name, i) => ({ id: "guest_" + String(i).padStart(2, "0"), label: i + "단 " + name + (name.endsWith("손님") ? "" : " 손님"), group: "손님" })),
+    ...roomNames.map((name, i) => ({ id: "door_" + String(i).padStart(2, "0"), label: i + "단 " + name + " 입구", group: "출입문" })),
+    ...[["stage_diorama", "노래방 무대"], ["stage_mic", "유선 마이크"], ["stage_monitor", "음높이 모니터"], ["stage_speaker", "무대 스피커"]]
+      .map(([id, label]) => ({ id, label, group: "무대" })),
+    ...[["inst_kalimba", "17키 칼림바"], ["inst_handbells", "8음 핸드벨"], ["prop_remote", "키 조절 리모컨"], ["prop_scorestand", "조옮김 악보대"]]
+      .map(([id, label]) => ({ id, label, group: "수업 도구" })),
+    ...keyIds.map((id, i) => ({ id: "card_" + id, label: keyNames[i] + " 키 카드", group: "키 카드" })),
+    { id: "reward_stamp", label: "방 마감 도장", group: "키 카드" }
+  ].map(Object.freeze);
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const esc = (value) => String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
+  function image(id, className = "", alt = "", priority = false) {
+    const reverse = /^card_[a-z_]+_back$/.test(id) ? byId.get(id.slice(0, -5)) : null;
+    const entry = byId.get(id) || reverse;
+    if (!entry) return "";
+    const fallback = alt || entry.label + (reverse ? " 뒷면" : "");
+    return '<span class="km-art ' + esc(className) + '" data-art="' + id + '">' +
+      '<img class="km-render" src="assets/images/' + id + '.webp" width="1024" height="1024" alt="' + esc(alt) +
+      '" decoding="async" loading="' + (priority ? "eager" : "lazy") + '"' + (priority ? ' fetchpriority="high"' : "") + ' draggable="false">' +
+      '<span class="km-art-fallback" hidden>' + esc(fallback) + '</span></span>';
+  }
+  // Keep meaningful labels available if an image is unavailable or the page was copied alone.
+  document.addEventListener("error", (event) => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement) || !image.parentElement?.matches(".km-art[data-art]")) return;
+    image.hidden = true;
+    image.parentElement.classList.add("km-art-unavailable");
+    const fallback = image.parentElement.querySelector(".km-art-fallback");
+    if (fallback) fallback.hidden = false;
+  }, true);
+  return Object.freeze({
+    entries: Object.freeze(entries), image,
+    key: (k) => "card_" + (keyIds[k + 5] || "c"),
+    label: (id) => byId.get(id)?.label || "노래방 모델",
+    has: (id) => byId.has(id)
+  });
+})();
+
 // SCREENS — 판 사이의 화면과 노래방 그림. 게임 상태는 입력 담당자가 변경한다.
 const Lobby = (() => {
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1588,67 +2064,12 @@ const Lobby = (() => {
     return '<div class="km-page ' + cls + '">' + content + '</div>';
   }
   const tones = ["#9ce3c1","#ffcd88","#c9b5f6","#94d5ef","#f4a9af","#a6dfd6","#e7bce2","#e9cf84"];
-  // 스크린 인쇄물처럼 보이는 벡터 무대. 글자와 조작 단추는 HTML에 놓는다.
-  function stageArt() {
-    const stars = [[26,23,3],[63,42,2],[98,17,1.6],[215,18,2.8],[267,49,2],[289,16,3],[231,84,2]];
-    let lit = stars.map(([x,y,r]) => '<path d="M'+(x-r*2)+' '+y+'h'+(r*4)+'m-'+(r*2)+' -'+(r*2)+'v'+(r*4)+'"/>').join("");
-    const tiles = Array.from({length:10}, (_, i) => '<path d="M'+(i*35-2)+' 158l'+((i-4.4)*9)+' 24"/>').join("");
-    const grill = Array.from({length:6}, (_, i) => '<path d="M83 '+(37+i*5)+'q18 '+(7-i*1.6)+' 32 0"/>').join("");
-    return svg("0 0 310 178",`
-      <defs>
-        <linearGradient id="km-art-sky" x2=".16" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#212139"/><stop offset="1" stop-color="#2e304a"/></linearGradient>
-        <linearGradient id="km-art-light" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#c1aafa" stop-opacity=".05"/><stop offset="1" stop-color="#b1a6f0" stop-opacity=".26"/></linearGradient>
-        <pattern id="km-art-dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".8" r=".55" fill="#e0daf2" opacity=".32"/></pattern>
-      </defs>
-      <rect width="310" height="178" fill="url(#km-art-sky)"/>
-      <path d="M23 0h32l100 154H50zM241 0h30l-49 155H108z" fill="url(#km-art-light)"/>
-      <g stroke="#686781" stroke-width=".8" fill="none"><path d="M0 156h310M0 163h310M0 174h310"/>${tiles}</g>
-      <g stroke="#c6bcdd" stroke-width=".9" fill="none">${lit}</g>
-      <g transform="translate(167 40) rotate(-7 51 42)">
-        <rect x="1" y="8" width="105" height="77" rx="8" fill="#161824" stroke="#81819e" stroke-width="1.5"/>
-        <rect width="105" height="76" rx="8" fill="#9993b5" stroke="#252438" stroke-width="2"/>
-        <rect x="7" y="6" width="91" height="57" rx="5" fill="#292b3b" stroke="#323243" stroke-width="2"/>
-        <g stroke="#6c7387" stroke-width=".7"><path d="M12 20h81m-81 8h81m-81 8h81m-81 8h81m-81 8h81"/></g>
-        <g stroke="#a2e5b9" stroke-width="4" stroke-linecap="round"><path d="M15 45h10m3-9h8m3 0h8m4-12h11m3 5h8m4-11h11"/></g>
-        <path d="M12 51h9m3 0h8" stroke="#6d928a" stroke-width="2"/>
-        <g fill="#464659"><circle cx="83" cy="69" r="2"/><circle cx="91" cy="69" r="2"/><path d="M10 68h30v2H10z"/></g>
-      </g>
-      <ellipse cx="114" cy="155.5" rx="50" ry="5" fill="#171a25" opacity=".7"/>
-      <path d="M97 147q-9 24 11 23c20-1 12-22 36-22 13 0 18 7 39 4" fill="none" stroke="#13151d" stroke-width="4"/>
-      <g transform="rotate(27 103 89)" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M93 72h22l-5 74q-5 9-12 1z" fill="#9bd8bd" stroke="#20212b" stroke-width="2.5"/>
-        <path d="m97 78 3 61" stroke="#d6f5da" stroke-width="3"/><path d="M109 79l-3 64" stroke="#578c7d" stroke-width="4"/>
-        <path d="M100 145h10v6h-10z" fill="#d4cbdc" stroke="#252536" stroke-width="2"/>
-        <rect x="101" y="92" width="5" height="11" rx="2" fill="#354649" stroke="none"/>
-        <rect x="82" y="24" width="43" height="52" rx="20" fill="#ddd2e5" stroke="#242536" stroke-width="2.5"/>
-        <rect x="85" y="27" width="37" height="44" rx="17" fill="url(#km-art-dots)"/>
-        <g stroke="#5d5b77" stroke-width="1.6">${grill}</g>
-        <path d="M86 65q17 8 34 0l-4 8q-14 7-26 0z" fill="#777693" stroke="#323348" stroke-width="1.6"/>
-        <path d="M93 33q7-6 13-6" stroke="#f4edf1" stroke-width="3"/>
-      </g>
-      <g fill="none" stroke="#f0cd8b" stroke-width="1.5"><path d="m58 61 5-1m-5-6 7 2m72 29 7-3m-6 9 4 1"/></g>
-    `, "km-stage-art");
-  }
-  function doorArt(i) {
-    const frames = [
-      '<path d="M8 44V14Q22 0 36 14v30"/>','<path d="M8 44V10h28v34"/>','<path d="M7 44V15l15-8 15 8v29"/>',
-      '<path d="M8 44V18a14 14 0 0 1 28 0v26"/>','<path d="M7 44V11l5-4h20l5 4v33"/>','<path d="M8 44V13l7-6h14l7 6v31"/>',
-      '<path d="M8 44V14q6-8 14-8t14 8v30"/>','<path d="M8 44V12l14-8 14 8v32"/>'
-    ];
-    const windows = ['<circle cx="22" cy="22" r="5"/>','<path d="M16 17h12v8H16z"/>','<path d="m22 15 7 6-7 6-7-6z"/>','<path d="M16 26v-6a6 6 0 1 1 12 0v6z"/>','<path d="M17 17h4v8h-4zm7 0h4v8h-4z"/>','<circle cx="19" cy="21" r="3"/><circle cx="27" cy="21" r="3"/>','<path d="m16 25 6-10 6 10z"/>','<path d="m22 14 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>'];
-    return svg("0 0 44 48",'<ellipse cx="22" cy="44" rx="19" ry="2.8" fill="#10121b"/><g fill="'+tones[i]+'" stroke="'+tones[i]+'" stroke-width="2.5">'+frames[i]+'</g><path d="M12 43V15q10-7 20 0v28z" fill="#303044"/><g fill="'+tones[i]+'">'+windows[i]+'</g><circle cx="28.7" cy="33" r="1.6" fill="#f7eac5"/><path d="M4 44h36" stroke="'+tones[i]+'" stroke-width="2" stroke-linecap="round"/>',"km-door");
-  }
-  function guestArt(i) {
-    const hair = [
-      'M9 25Q5 8 22 8q12-2 16 12-9 0-13-5-5 8-16 10z','M8 20q-1-8 6-10 10-9 21 1l3 11-10-4-4-4-5 6z',
-      'M8 22q-2-13 11-16 14-3 20 11l-9 3-2-5q-8 6-20 7z','M8 23Q7 5 22 6q13 0 16 18-7-2-11-8l-6 6 1-5-14 6z',
-      'M8 25Q3 11 15 9q7-9 18 0 6 3 5 15l-7-3-3-8q-8 8-20 12z','M8 21Q9 7 22 9q12-6 16 10l-5 4-6-8q-10 6-19 6z',
-      'M8 22Q4 10 16 9q15-9 22 9l-8 2-4-5-8 7z','M7 22q-1-12 11-14 12-7 19 9l1 7-8-4-7-5q-7 8-16 7z'
-    ];
-    return svg("0 0 46 48",'<circle cx="23" cy="24" r="22" fill="#393848"/><path d="M4 47q1-12 10-14l9 4 9-4q8 2 10 14z" fill="'+tones[i]+'"/><path d="M19 30v7q4 4 8-1v-6" fill="#bb8068"/><ellipse cx="23" cy="23" rx="13" ry="13" fill="'+(i%3===1?"#ba856a":i%3===2?"#dcaa89":"#eac4a3")+'"/><path d="'+hair[i]+'" fill="#3b303a"/><g fill="#3c3037"><circle cx="18" cy="23" r="1.2"/><circle cx="28" cy="23" r="1.2"/></g><path d="M21 28q3 1.5 5-1" fill="none" stroke="#724d52" stroke-width="1.15" stroke-linecap="round"/><path d="m15 34 7 6-5 4-4-8m18-2-7 6 4 4 6-8" fill="#fff" opacity=".48"/>',"km-guest");
-  }
-  function stampArt() {
-    return svg("0 0 42 42",'<path d="m21 2 4 3 5 .2 2.5 4.3 4.5 2.3.5 5 2.5 4.2-2.5 4.2-.5 5-4.5 2.3-2.5 4.3-5 .2-4 3-4-3-5-.2-2.5-4.3L5 30.2l-.5-5L2 21l2.5-4.2.5-5 4.5-2.3L12 5.2l5-.2z" fill="#ffd986"/><circle cx="21" cy="21" r="12.5" fill="none" stroke="#574a39"/><path d="m14 21 5 5 9-10" stroke="#443844" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',"km-stamp");
+  function stageArt() { return Art.image("stage_diorama", "km-stage-art", "마이크와 음높이 모니터가 놓인 노래방 무대", true); }
+  function doorArt(i) { return Art.image("door_" + String(i).padStart(2, "0"), "km-door"); }
+  function guestArt(i) { return Art.image("guest_" + String(i).padStart(2, "0"), "km-guest"); }
+  function stampArt() { return Art.image("reward_stamp", "km-stamp"); }
+  function modelButton(id, label, cls = "") {
+    return button(label, "model-preview", cls, "", 'data-model="' + id + '"');
   }
   function cardFrame() {
     return svg("0 0 80 50",'<rect x="2" y="2" width="76" height="46" rx="5" fill="none" stroke="currentColor" stroke-opacity=".5"/><path d="M9 14v-5h7m48 32h7v-5" stroke="currentColor" fill="none"/><g fill="currentColor"><circle cx="68" cy="11" r="2"/><circle cx="62" cy="11" r="1"/></g>',"km-card-frame");
@@ -1658,7 +2079,7 @@ const Lobby = (() => {
     const resume = App.save.resume;
     return frame('<header class="km-marquee"><span class="km-brand">'+icon("mic")+'</span>'+
       button(snd ? "소리 끄기" : "소리 켜기","sound","km-sound",snd ? "sound":"muted")+
-      '</header><div class="km-title-body"><div class="km-art-window">'+stageArt()+'</div>'+
+      '</header><div class="km-title-body"><div class="km-art-window">'+stageArt()+modelButton("stage_diorama","무대 둘러보기","km-hero-model")+'</div>'+
       '<h1>키 맞춤 <em>노래방</em></h1><p>가락을 옮기고 조의 변화를 발견해요.</p></div>'+
       '<footer class="km-title-actions">'+(resume ? button("이어 하기","resume","km-primary","arrow") : "")+
       button("시작","start",resume ? "km-secondary":"km-primary","arrow")+'</footer>',"km-title");
@@ -1678,7 +2099,7 @@ const Lobby = (() => {
     const labels = i===1 ? '<g fill="#e2e5f1" font-size="12" text-anchor="end"><text x="42" y="95">C 1</text><text x="42" y="70">D 2</text><text x="42" y="43">E 3</text></g>' : "";
     const arrow = i===0 ? '<g fill="none" stroke="#a8dfcc" stroke-width="2" stroke-linejoin="round"><path d="M36 92V26m-5 6 5-6 5 6M52 105h159m-6-5 6 5-6 5"/></g><g fill="#d4f6e5" font-size="14"><text x="12" y="17">음높이</text><text x="216" y="110">시간</text></g>' : "";
     const bars = [[61,86,1],[97,60,2],[133,34,3],[169,60,2]].map(([x,y,n])=>'<g><rect x="'+x+'" y="'+y+'" width="31" height="12" rx="3" fill="'+palette.bar+'"/><text x="'+(x+15)+'" y="'+(y+10)+'" fill="#202231" font-size="12" text-anchor="middle">'+n+'</text></g>').join("");
-    if(i===2) return svg("0 0 268 120",'<rect x="22" y="15" width="224" height="90" rx="12" fill="#262b3b" stroke="#717c9b"/><rect x="38" y="30" width="93" height="25" rx="6" fill="#394059"/><rect x="137" y="30" width="93" height="25" rx="6" fill="#4d5775" stroke="#a9ebd0"/><rect x="38" y="64" width="192" height="27" rx="6" fill="#ffd866"/><g text-anchor="middle" font-weight="700" font-size="14"><text x="84" y="48" fill="#f3f4f8">키 내리기</text><text x="183" y="48" fill="#f3f4f8">키 올리기</text><text x="134" y="83" fill="#1a1a1a">확정</text></g>',"km-guide-art");
+    if(i===2) return '<div class="km-remote-guide">'+Art.image("prop_remote","km-guide-remote","키를 올리고 내린 뒤 확정하는 리모컨")+modelButton("prop_remote","리모컨 살펴보기")+'</div>';
     return svg("0 0 268 120",rows+bars+labels+arrow,"km-guide-art");
   }
   function howto() {
@@ -1694,11 +2115,11 @@ const Lobby = (() => {
       const record = App.save.rooms[room.id];
       const label = room.name.replace(/^\d+단\s*/, "");
       return '<button type="button" class="km-room '+(open ? "km-room-open":"km-room-lock")+'" data-action="room" data-room="'+i+'" '+(open ? "" : "disabled")+
-        ' style="--room-tone:'+tones[i]+'"><span class="km-room-art">'+doorArt(i)+(record?.stamp ? stampArt() : "")+'</span>'+
+        ' style="--room-tone:'+tones[i]+'"><span class="km-room-visual">'+doorArt(i)+guestArt(i)+(record?.stamp ? stampArt() : "")+'</span>'+
         '<span class="km-room-text"><small>'+i+'단</small><strong>'+esc(label)+'</strong></span><span class="km-room-status">'+
         (open ? (record?.stamp ? "도장 받음":record?.done?"마감 · 다시 하기":"신청곡 "+room.jobs.length+"곡") : icon("lock")+"앞 방을 끝내면 열려요")+'</span></button>';
     }).join("");
-    return frame(heading("방 지도",'<span class="km-counter">'+completed+' / 8 방 마감</span>')+
+    return frame(heading("방 지도",'<span class="km-map-header"><span class="km-counter">'+completed+' / 8 방 마감</span>'+modelButton("stage_diorama","입체로 보기")+'</span>')+
       (App.save.resume ? '<div class="km-resume">'+button("이어 하기 · "+ROOMS[App.save.resume.room].name,"resume","km-secondary","arrow")+'</div>' : "")+
       '<div class="km-rooms">'+tiles+'</div><nav aria-label="방 지도 메뉴" class="km-map-nav">'+button("기록","book","","book")+button("자유 화면","free","","free")+button("설정","settings","","sliders")+'</nav>',"km-map");
   }
@@ -1727,9 +2148,9 @@ const Lobby = (() => {
     const signs=sigOf(k);
     const readNames = notes => notes.map(n=>LETTERS[n.L]+(n.a>0 ? " 올림표".repeat(n.a) : " 내림표".repeat(-n.a))).join(", ");
     const sigText = signs.length ? (k>0?"올림표":"내림표")+" "+signs.length+"개 · "+signs.map(noteName).join(" ") : "없음";
-    return '<li class="km-key">'+cardFrame()+'<h3>'+esc(keyName(k))+' <small>'+esc(korean)+'</small></h3>'+
+    return '<li class="km-key">'+'<button type="button" class="km-key-art" data-action="model-preview" data-model="'+Art.key(k)+'" aria-label="'+esc(keyName(k))+' 키 카드 입체로 보기">'+Art.image(Art.key(k))+'</button><h3>'+esc(keyName(k))+' <small>'+esc(korean)+'</small></h3>'+
       '<span><span aria-hidden="true">조표 '+sigText+'</span><span class="km-sr">조표 '+(signs.length?readNames(signs):"없음")+'</span></span>'+
-      '<span><span aria-hidden="true">'+scale.map(noteName).join(" · ")+'</span><span class="km-sr">일곱 음 '+readNames(scale)+'</span></span><small>'+(App.save.cardFirst?.[k]?"처음 만난 곡":"처음 만날 수 있는 곡")+' '+esc(first||"")+'</small></li>';
+      '<span><span aria-hidden="true">'+scale.map(noteName).join(" · ")+'</span><span class="km-sr">일곱 음 '+readNames(scale)+'</span></span><small>'+(App.save.cardFirst?.[k]?"처음 만난 곡":"처음 만날 수 있는 곡")+' '+esc(first||"")+'</small><details class="km-key-study" data-card="'+k+'"><summary>카드 뒷면 · 음계 보기</summary><img class="km-key-back" src="assets/images/'+Art.key(k)+'_back.webp" width="1024" height="1024" loading="lazy" decoding="async" alt="'+esc(keyName(k))+'의 1도부터 7도까지 음이름"></details></li>';
   }
   function book() {
     const cards=Array.from({length:11}, (_,i)=>keyCard(i-5)).join("");
@@ -1761,9 +2182,14 @@ function renderScreens() {
   if(!screen) return;
   const focus=document.activeElement, previous=host.dataset.screen;
   const selector=host.contains(focus) && focus.dataset.action ?
-    '[data-action="'+focus.dataset.action+'"]'+(focus.dataset.setting?'[data-setting="'+focus.dataset.setting+'"]':"")+(focus.dataset.room?'[data-room="'+focus.dataset.room+'"]':"") : null;
+    '[data-action="'+focus.dataset.action+'"]'+(focus.dataset.setting?'[data-setting="'+focus.dataset.setting+'"]':"")+(focus.dataset.room?'[data-room="'+focus.dataset.room+'"]':"")+(focus.dataset.model?'[data-model="'+focus.dataset.model+'"]':"") : null;
   const scroll=previous===App.screen ? host.querySelector(".km-book-scroll")?.scrollTop || 0 : 0;
+  const openCards = previous === App.screen ? [...host.querySelectorAll(".km-key-study[open]")].map(item => item.dataset.card) : [];
   host.innerHTML=screen();
+  for (const key of openCards) {
+    const panel = host.querySelector('.km-key-study[data-card="' + key + '"]');
+    if (panel) panel.open = true;
+  }
   host.dataset.screen=App.screen;
   if(scroll) host.querySelector(".km-book-scroll").scrollTop=scroll;
   if(selector && previous===App.screen) host.querySelector(selector)?.focus({preventScroll:true});
@@ -1861,6 +2287,174 @@ const Sound = (() => {
     });
   }
   return { run, stop, state, unlock: () => wake(null), onState: (fn) => { tell = fn; } };
+})();
+
+// Model files load only after the learner opens the collection.
+const ModelPreview = (() => {
+  let dialog, model, picker, status, download, heading, returnFocus, returnIdentity;
+  let modulePromise;
+  let version = 0;
+  let timeout;
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)") || { matches: false };
+
+  function loadViewer() {
+    if (customElements.get("model-viewer")) return Promise.resolve();
+    if (modulePromise) return modulePromise;
+    modulePromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.type = "module";
+      script.src = new URL("assets/vendor/model-viewer.min.js", document.baseURI).href;
+      script.onload = () => customElements.get("model-viewer") ? resolve() : reject(new Error("viewer unavailable"));
+      script.onerror = () => reject(new Error("viewer unavailable"));
+      document.head.appendChild(script);
+    }).catch((error) => { modulePromise = null; throw error; });
+    return modulePromise;
+  }
+  function supported() {
+    try {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("webgl2") || canvas.getContext("webgl");
+      context?.getExtension("WEBGL_lose_context")?.loseContext();
+      return !!context;
+    } catch { return false; }
+  }
+  function install() {
+    if (dialog) return;
+    const style = document.createElement("style");
+    style.textContent = `
+.km-art { display:block; position:relative; min-width:0; }
+.km-render { display:block; width:100%; height:100%; object-fit:contain; }
+.km-art-fallback { display:grid; place-items:center; padding:12px; min-height:64px; color:#f5ead0; background:#273b40; border:1px solid #b7a16d; border-radius:10px; font-size:14px; }
+.km-art-fallback[hidden],.km-render[hidden] { display:none; }
+.km-model-dialog { width:min(860px,calc(100vw - 24px)); max-width:860px; height:min(780px,calc(100dvh - 24px)); max-height:calc(100dvh - 24px); padding:0; margin:auto; color:#fff2db; background:#172e32; border:1px solid #bfa56f; border-radius:22px; box-shadow:0 28px 100px #0009; overflow:hidden; }
+.km-model-dialog::backdrop { background:#071519d9; backdrop-filter:blur(5px); }
+.km-model-inner { height:100%; display:flex; flex-direction:column; }
+.km-model-head { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:16px 20px 10px; }
+.km-model-head h2 { font-size:clamp(19px,4vw,26px); margin:0; letter-spacing:-.045em; }
+.km-model-close { flex:none; min-width:48px; min-height:44px; padding:8px 14px; background:#273f43; border:1px solid #748880; border-radius:11px; font:inherit; color:inherit; cursor:pointer; }
+.km-model-picker { display:flex; align-items:center; gap:12px; padding:0 20px 12px; font-size:14px; }
+.km-model-picker label { flex:none; }
+.km-model-picker select { min-width:0; width:100%; min-height:44px; padding:8px; color:#fff3dc; font:inherit; background:#213b40; border:1px solid #718c85; border-radius:10px; }
+.km-model-viewport { flex:1; position:relative; min-height:100px; background:radial-gradient(ellipse at 50% 46%,#3a5d61,#1c373e 65%,#132b32); }
+.km-model-viewport model-viewer[hidden] { display:none; }
+.km-model-viewport model-viewer { display:block; width:100%; height:100%; min-height:120px; --poster-color:transparent; touch-action:none; }
+.km-model-viewport > .km-art { position:absolute; inset:5%; pointer-events:none; }
+.km-model-viewport > .km-art[hidden] { display:none; }
+.km-model-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px; padding:12px 20px 17px; }
+.km-model-status { margin:0; font-size:14px; line-height:1.5; color:#dce6d7; }
+.km-model-download { color:#f6d48e; font-size:14px; text-underline-offset:4px; min-height:32px; display:inline-flex; align-items:center; }
+.km-model-dialog :is(button,select,a):focus-visible { outline:3px solid #a2e2c0; outline-offset:3px; }
+@media(max-width:420px) { .km-model-head { padding:12px; }.km-model-picker{padding:0 12px 10px;}.km-model-foot{padding:10px 12px 12px;}.km-model-dialog{border-radius:16px;} }
+`;
+    document.head.appendChild(style);
+    dialog = document.createElement("dialog");
+    dialog.className = "km-model-dialog";
+    dialog.setAttribute("aria-labelledby", "km-model-heading");
+    dialog.innerHTML = '<div class="km-model-inner"><header class="km-model-head"><h2 id="km-model-heading">입체로 보기</h2>' +
+      '<button type="button" class="km-model-close">닫기</button></header><div class="km-model-picker"><label for="km-model-select">모델 선택</label><select id="km-model-select"></select></div>' +
+      '<div class="km-model-viewport"></div><footer class="km-model-foot"><p class="km-model-status" role="status" aria-live="polite"></p>' +
+      '<a class="km-model-download" download>GLB 파일 받기</a></footer></div>';
+    document.body.appendChild(dialog);
+    picker = dialog.querySelector("select");
+    heading = dialog.querySelector("h2");
+    status = dialog.querySelector(".km-model-status");
+    download = dialog.querySelector("a");
+    let group;
+    for (const entry of Art.entries) {
+      if (!group || group.label !== entry.group) { group = document.createElement("optgroup"); group.label = entry.group; picker.appendChild(group); }
+      const option = document.createElement("option"); option.value = entry.id; option.textContent = entry.label; group.appendChild(option);
+    }
+    picker.addEventListener("change", () => show(picker.value));
+    dialog.querySelector("button").addEventListener("click", close);
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) close(); });
+    dialog.addEventListener("close", () => {
+      version++;
+      clearTimeout(timeout);
+      if (model) { model.removeAttribute("auto-rotate"); model.pause?.(); }
+      const activeScreen = document.getElementById("app")?.hidden ? document.getElementById("screen-view") : document.getElementById("app");
+      const replacement = returnIdentity && Array.from(activeScreen?.querySelectorAll("[data-action]") || []).find((node) =>
+        node.dataset.action === returnIdentity.action && node.dataset.model === returnIdentity.model);
+      const focusTarget = returnFocus?.isConnected ? returnFocus : replacement || activeScreen?.querySelector("h1,h2,button,[tabindex]");
+      if (focusTarget) {
+        if (/^H[12]$/.test(focusTarget.tagName)) focusTarget.tabIndex = -1;
+        focusTarget.focus({ preventScroll: true });
+      }
+    });
+    // Native dialog contains focus. The game also checks isOpen() before its shortcuts.
+    document.addEventListener("keydown", (event) => {
+      if (!dialog.open) return;
+      if (event.key === "Escape") { event.stopImmediatePropagation(); event.preventDefault(); close(); }
+    }, true);
+    reducedMotion.addEventListener?.("change", () => {
+      if (model) model.toggleAttribute("auto-rotate", !reducedMotion.matches && dialog.open);
+    });
+  }
+  async function show(id) {
+    if (!Art.has(id)) return;
+    const revision = ++version;
+    clearTimeout(timeout);
+    picker.value = id;
+    heading.textContent = Art.label(id);
+    download.href = "assets/models/" + id + ".glb";
+    download.download = id + ".glb";
+    const viewport = dialog.querySelector(".km-model-viewport");
+    if (model) model.removeAttribute("auto-rotate");
+    model = null;
+    viewport.innerHTML = Art.image(id, "", Art.label(id), true);
+    const poster = viewport.querySelector(".km-art");
+    status.textContent = "입체 모델을 불러오고 있어요.";
+    if (!supported()) {
+      status.textContent = "이 기기에서는 렌더링 그림으로 볼 수 있어요. GLB 파일을 받아 3D 뷰어에서 열 수 있어요.";
+      return;
+    }
+    try {
+      await loadViewer();
+      if (revision !== version || !dialog.open) return;
+      model = document.createElement("model-viewer");
+      model.setAttribute("alt", Art.label(id) + ". 드래그로 돌리고 두 손가락이나 휠로 확대할 수 있어요.");
+      model.setAttribute("camera-controls", "");
+      model.setAttribute("camera-orbit", "12deg 78deg auto");
+      model.setAttribute("camera-target", "auto auto auto");
+      model.setAttribute("environment-image", "neutral");
+      model.setAttribute("shadow-intensity", "1");
+      model.setAttribute("exposure", "1");
+      model.setAttribute("interaction-prompt", "none");
+      model.setAttribute("loading", "eager");
+      model.setAttribute("touch-action", "none");
+      model.toggleAttribute("auto-rotate", !reducedMotion.matches);
+      model.addEventListener("load", () => {
+        if (revision !== version) return;
+        clearTimeout(timeout);
+        poster.hidden = true;
+        status.textContent = "드래그로 돌리고, 두 손가락이나 휠로 확대해요.";
+      });
+      model.addEventListener("error", () => {
+        if (revision !== version) return;
+        clearTimeout(timeout);
+        model.hidden = true;
+        poster.hidden = false;
+        status.textContent = "입체 모델을 불러오지 못했어요. 아래에서 GLB 파일을 받을 수 있어요.";
+      });
+      model.src = download.href;
+      viewport.prepend(model);
+      timeout = setTimeout(() => {
+        if (revision === version && !poster.hidden) status.textContent = "입체 모델을 불러오는 중이에요. 기다리거나 GLB 파일을 받아 볼 수 있어요.";
+      }, 12000);
+    } catch {
+      if (revision === version) status.textContent = "입체 뷰어를 불러오지 못했어요. GLB 파일을 받아 3D 뷰어에서 열 수 있어요.";
+    }
+  }
+  function open(id = "stage_diorama", opener = document.activeElement) {
+    install();
+    if (!dialog.open) {
+      returnFocus = opener;
+      returnIdentity = opener?.dataset?.action ? { action: opener.dataset.action, model: opener.dataset.model } : null;
+      dialog.showModal();
+    }
+    show(Art.has(id) ? id : "stage_diorama");
+  }
+  function close() { if (dialog?.open) dialog.close(); }
+  return Object.freeze({ open, close, isOpen: () => !!dialog?.open });
 })();
 
 // Product navigation, inputs and the boundary between pure flow and side effects.
@@ -2025,6 +2619,7 @@ function toggleSound() {
 }
 function handleAction(action, el) {
   switch (action) {
+    case "model-preview": Sound.stop(); ModelPreview.open(el.dataset.model, el); break;
     case "start": App.save.seen.howto ? navigate("map") : startHowto(); break;
     case "resume": if (App.save.resume) startRoom(App.save.resume.room, App.save.resume); break;
     case "map": navigate("map"); break;
@@ -2056,6 +2651,7 @@ function handleAction(action, el) {
   }
 }
 function onKey(e) {
+  if (ModelPreview.isOpen()) return;
   if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   const onButton = e.target.tagName === "BUTTON";
   let used = true;
@@ -2115,6 +2711,8 @@ function wire() {
       if (control) control.focus();
     } else if (e.target.dataset.free) changeFree(e.target.dataset.free, e.target.type === "checkbox" ? e.target.checked : e.target.value);
   });
+  $("lesson-guest").addEventListener("click", () => { Sound.stop(); ModelPreview.open($("lesson-guest").dataset.model, $("lesson-guest")); });
+  $("lesson-prop").addEventListener("click", () => { Sound.stop(); ModelPreview.open($("lesson-prop").dataset.model, $("lesson-prop")); });
   $("hud-test").addEventListener("click", () => {
     if (App.screen === "free") setState({ free: { ...App.free, started: false } });
     else if (App.sceneReplay) navigate("book");
@@ -2133,7 +2731,8 @@ function wire() {
     const col = Math.max(0, Math.min(M.cols - 1, Math.floor((e.clientX - box.left - G.x0) / G.cw)));
     act({ t: "bar", i: M.bars.findIndex((b) => col >= b.col && col < b.col + b.len) });
   });
-  ["click", "touchstart", "keydown"].forEach((event) => document.addEventListener(event, () => {
+  ["click", "touchstart", "keydown"].forEach((event) => document.addEventListener(event, (e) => {
+    if (ModelPreview.isOpen() || e.target.closest?.(".km-key-study summary, [data-action=\"model-preview\"]")) return;
     if (!App.muted) Sound.unlock();
   }, { passive: true }));
   document.addEventListener("keydown", onKey);

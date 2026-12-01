@@ -160,6 +160,7 @@ function toggleSound() {
 }
 function handleAction(action, el) {
   switch (action) {
+    case "model-preview": Sound.stop(); ModelPreview.open(el.dataset.model, el); break;
     case "start": App.save.seen.howto ? navigate("map") : startHowto(); break;
     case "resume": if (App.save.resume) startRoom(App.save.resume.room, App.save.resume); break;
     case "map": navigate("map"); break;
@@ -191,6 +192,7 @@ function handleAction(action, el) {
   }
 }
 function onKey(e) {
+  if (ModelPreview.isOpen()) return;
   if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   const onButton = e.target.tagName === "BUTTON";
   let used = true;
@@ -250,6 +252,8 @@ function wire() {
       if (control) control.focus();
     } else if (e.target.dataset.free) changeFree(e.target.dataset.free, e.target.type === "checkbox" ? e.target.checked : e.target.value);
   });
+  $("lesson-guest").addEventListener("click", () => { Sound.stop(); ModelPreview.open($("lesson-guest").dataset.model, $("lesson-guest")); });
+  $("lesson-prop").addEventListener("click", () => { Sound.stop(); ModelPreview.open($("lesson-prop").dataset.model, $("lesson-prop")); });
   $("hud-test").addEventListener("click", () => {
     if (App.screen === "free") setState({ free: { ...App.free, started: false } });
     else if (App.sceneReplay) navigate("book");
@@ -268,7 +272,8 @@ function wire() {
     const col = Math.max(0, Math.min(M.cols - 1, Math.floor((e.clientX - box.left - G.x0) / G.cw)));
     act({ t: "bar", i: M.bars.findIndex((b) => col >= b.col && col < b.col + b.len) });
   });
-  ["click", "touchstart", "keydown"].forEach((event) => document.addEventListener(event, () => {
+  ["click", "touchstart", "keydown"].forEach((event) => document.addEventListener(event, (e) => {
+    if (ModelPreview.isOpen() || e.target.closest?.(".km-key-study summary, [data-action=\"model-preview\"]")) return;
     if (!App.muted) Sound.unlock();
   }, { passive: true }));
   document.addEventListener("keydown", onKey);

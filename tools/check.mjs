@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve, sep } from "node:path";
 import { root, sha256 } from "./lib.mjs";
 
 const require = createRequire(import.meta.url);
@@ -15,11 +15,33 @@ for (const name of [process.env.PLAYWRIGHT_MODULE, "playwright-core", "playwrigh
 if (!playwright) throw Error("Install playwright-core or set PLAYWRIGHT_MODULE");
 const bytes = readFileSync(join(root, "out/index.html"));
 assert.ok(bytes.length <= 250000);
+const assetDirectory = resolve(root, "out/assets");
+const mediaTypes = {
+  webp: "image/webp", png: "image/png", glb: "model/gltf-binary", js: "text/javascript; charset=utf-8",
+  json: "application/json; charset=utf-8", txt: "text/plain; charset=utf-8", md: "text/markdown; charset=utf-8"
+};
 const server = createServer((req, res) => {
-  if (new URL(req.url, "http://localhost").pathname === "/favicon.ico") { res.writeHead(204); res.end(); return; }
-  if (new URL(req.url, "http://localhost").pathname !== "/") { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-  res.end(bytes);
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname); }
+  catch { res.writeHead(400); res.end(); return; }
+  if (pathname === "/favicon.ico") { res.writeHead(204); res.end(); return; }
+  if (pathname === "/") {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+    res.end(bytes); return;
+  }
+  if (pathname.startsWith("/assets/")) {
+    const file = resolve(root, "out", "." + pathname);
+    if (!file.startsWith(assetDirectory + sep)) { res.writeHead(403); res.end(); return; }
+    try {
+      const content = readFileSync(file);
+      const extension = file.slice(file.lastIndexOf(".") + 1);
+      res.writeHead(200, { "Content-Type": mediaTypes[extension] || "application/octet-stream", "Cache-Control": "no-store" });
+      res.end(content); return;
+    } catch (error) {
+      if (!["ENOENT", "EISDIR", "ENOTDIR"].includes(error.code)) throw error;
+    }
+  }
+  res.writeHead(404); res.end();
 });
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const url = "http://127.0.0.1:" + server.address().port + "/";
@@ -46,7 +68,10 @@ async function createPage(size, suffix = "", opts = {}) {
   page.on("pageerror", e => errors.push(String(e) + " @ " + page.url()));
   page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text() + " @ " + page.url()); });
   page.on("request", request => {
-    if (!request.isNavigationRequest() && new URL(request.url()).protocol !== "data:") unexpectedRequests.push(request.url());
+    if (request.isNavigationRequest()) return;
+    const requested = new URL(request.url());
+    const localAsset = requested.origin === new URL(url).origin && requested.pathname.startsWith("/assets/");
+    if (!["data:", "blob:"].includes(requested.protocol) && !localAsset) unexpectedRequests.push(request.url());
   });
   await page.goto(url+suffix); await page.waitForFunction(() => !!window.__kmn, undefined, {timeout:10000});
   return page;

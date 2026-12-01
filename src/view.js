@@ -149,6 +149,26 @@ function render() {
     V.ops = { kind: "two", a: "앞 문장", b: "" };
   } else if (App.screen === "free") ({ M, V } = freeView());
   else { M = cur(); V = productView(M, App.st); }
+  // Lay out the request before measuring the SVG so long instructions can grow.
+  say("tag", V.tag); say("ask-t", V.card);
+  const guest = $("lesson-guest"), prop = $("lesson-prop");
+  const room = App.screen === "free" ? null : App.devModel ? Number(M.id.match(/^d([0-7])-/)?.[1] || App.room) :
+    App.sceneReplay ? Number(App.sceneId.slice(1)) - 1 : App.room;
+  const guestId = room === null ? "" : "guest_" + String(room).padStart(2, "0");
+  guest.hidden = !guestId;
+  if (guestId && guest.dataset.model !== guestId) {
+    guest.dataset.model = guestId;
+    guest.innerHTML = Art.image(guestId, "km-lesson-guest");
+    guest.setAttribute("aria-label", Art.label(guestId) + " 입체로 보기");
+  }
+  const propId = M.inst ? (M.inst.name === "핸드벨" ? "inst_handbells" : "inst_kalimba") :
+    M.staff ? "prop_scorestand" : "prop_remote";
+  if (prop.dataset.model !== propId) {
+    prop.dataset.model = propId;
+    prop.innerHTML = Art.image(propId, "km-lesson-prop");
+    prop.setAttribute("aria-label", Art.label(propId) + " 입체로 보기");
+  }
+  prop.hidden = false;
   const box = $("stage-wrap").getBoundingClientRect();
   if (Math.floor(box.width) !== G.w || Math.floor(box.height) !== G.h || M.cols !== G.cols ||
       M.rows !== G.rows || M.staff !== G.staff || G.free !== (App.screen === "free") || G.freeBack !== !!App.free?.back) {
@@ -166,7 +186,7 @@ function render() {
   $("hud-rec").setAttribute("aria-label", spoken($("hud-rec").textContent));
   say("hud-test", App.screen === "free" ? "선택" : App.sceneReplay ? "기록" : "나가기");
   say("snd", App.sound !== "on" ? "소리 켜기" : App.muted ? "소리 꺼짐" : "소리 켜짐");
-  say("tag", V.tag); say("ask-t", V.card); say("msg", V.msg); say("main", V.main);
+  say("msg", V.msg); say("main", V.main);
   const two = V.ops.kind === "two";
   ["op-a", "op-b"].forEach((id, i) => {
     $(id).hidden = !two || (App.screen === "scene" && i === 1);
